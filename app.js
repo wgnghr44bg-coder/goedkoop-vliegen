@@ -99,7 +99,7 @@ function tekenDeals() {
   if (q) lijst = lijst.filter(({ b }) => zonder(`${b.naam} ${b.stad} ${b.code}`).includes(q));
   lijst.sort((a, c) => (a.totaal ?? 1e9) - (c.totaal ?? 1e9) || a.b.naam.localeCompare(c.b.naam, "nl"));
   const zicht = q || alleTonen ? lijst : lijst.slice(0, 6);
-  $("#titelDeals").textContent = q ? `Gevonden voor "${$("#zoek").value.trim()}"` : "Beste deals voor jou";
+  $("#titelDeals").textContent = q ? `Gevonden voor „${$("#zoek").value.trim()}”` : "Beste deals voor jou";
   $("#dealsSub").textContent = `${s.pers} ${s.pers === 1 ? "persoon" : "personen"}, ${s.dagen} dagen, ${VERBLIJF[s.v]}, de goedkoopste maand.`;
   const eerste = lijst.find((x) => x.r);
   $("#lijst").innerHTML = zicht.length ? zicht.map((d) => {
