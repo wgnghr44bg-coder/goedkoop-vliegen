@@ -162,8 +162,8 @@ function tekenReis() {
     return `<button class="maand ${m === topMaand ? "beste" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}" type="button" aria-pressed="${m === gekozenMaand}">
       <span class="m">${MAANDEN[i]} ${m.slice(0, 4)}${b.druk[i] ? `<span class="druk" title="vakantie, druk">${icoon("i-vuur")}</span>` : ""}</span>
       <span class="temp" title="${WEER[b.soort[i]]}">${weerIcoon(b, i)}${b.temp[i]}°</span>
-      <span class="p">${r ? euro(r.prijs) : '<span class="leeg">geen prijs</span>'}</span>
-      <span class="k">${r ? `${r.van.code}, ${uurmin(r.minH) || "?"}, ${overst(r.ovH)}` : "&nbsp;"}</span>
+      <span class="p">${r ? euro(r.prijs) : '<span class="leeg">nog geen prijs</span>'}</span>
+      <span class="k">${r ? `${r.van.code}, ${uurmin(r.minH) || "?"}, ${overst(r.ovH)}` : "tik om de prijs op Google te zoeken"}</span>
       ${r && !r.past ? `<span class="k">${r.nachten} nachten</span>` : ""}</button>`;
   }).join("");
   document.querySelectorAll(".maand").forEach((el) => el.onclick = () => { gekozenMaand = el.dataset.m; opslaan(); tekenReis(); });
@@ -181,7 +181,7 @@ function tekenReis() {
         ${r ? `<li>${icoon("i-vliegtuig")}<span>Vlucht ${euro(r.prijs)} p.p., samen <b>${euro(vlucht)}</b>, vanaf <img class="vlag" src="${vlagUrl(VLAG_LAND[van.land])}" alt=""> ${van.stad}${r.airline ? " met " + r.airline : ""}</span></li>
           <li>${icoon("i-vertrek")}<span>Heen <b>${nlDatum(heen)}</b>: ${uurmin(r.minH) || "reistijd onbekend"}, ${overst(r.ovH)}</span></li>
           <li>${icoon("i-vertrek")}<span>Terug <b>${nlDatum(terug)}</b>: ${uurmin(r.minT) || "reistijd onbekend"}, ${overst(r.ovT)}</span></li>`
-          : `<li>${icoon("i-vliegtuig")}<span>Vliegprijs nog onbekend: zoek via de knoppen</span></li>`}
+          : `<li>${icoon("i-vliegtuig")}<span>Voor deze maand is nog geen vliegprijs bekend. Tik op <b>Google Flights</b>: die zoekt de actuele prijs voor ${nlDatum(heen)} tot ${nlDatum(terug)}.</span></li>`}
         <li>${icoon("i-bed")}<span>${VERBLIJF[v]}, ${nachten} nachten: <b>${euro(verblijf)}</b> (schatting)</span></li>
         <li>${weerIcoon(b, i)}<span>${WEER[b.soort[i]]}, gemiddeld ${b.temp[i]} °C overdag${b.druk[i] ? ", vakantietijd dus druk" : ""}</span></li>
         ${r && !r.past ? `<li>${icoon("i-kalender")}<span>Voor ${dagen} dagen is geen prijs bekend; dit is de dichtstbijzijnde reis van ${nachten} nachten.</span></li>` : ""}

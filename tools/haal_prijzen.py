@@ -26,9 +26,12 @@ def codes(naam):
     return re.findall(r'code: "([A-Z]{3})"', blok)
 
 
-def haal(token, van, naar):
-    q = urllib.parse.urlencode({"origin": van, "destination": naar, "currency": "eur", "one_way": "false",
-                                "unique": "false", "sorting": "price", "limit": 1000, "page": 1})
+def haal(token, van, naar, maand=None):
+    p = {"origin": van, "destination": naar, "currency": "eur", "one_way": "false",
+         "unique": "false", "sorting": "price", "limit": 1000, "page": 1}
+    if maand:
+        p["departure_at"] = maand  # alleen vertrekken in deze maand (JJJJ-MM)
+    q = urllib.parse.urlencode(p)
     req = urllib.request.Request(f"{API}?{q}", headers={"X-Access-Token": token, "Accept-Encoding": "identity"})
     with urllib.request.urlopen(req, timeout=40) as r:
         d = json.load(r)
@@ -71,6 +74,33 @@ def kies(vluchten):
     return uit
 
 
+# Voor deze vliegvelden vragen we maanden zonder prijs nog eens apart op (de grote, waar de meeste vluchten zijn)
+AANVUL = ["AMS", "EIN", "BRU", "CRL", "DUS", "NRN"]
+
+
+def komende_maanden():
+    nu = dt.date.today().replace(day=1)
+    uit = []
+    for i in range(12):
+        j, m = divmod(nu.month - 1 + i, 12)
+        uit.append(f"{nu.year + j}-{m + 1:02d}")
+    return uit
+
+
+def met_herkansing(fn):
+    """Voert fn uit; bij 'te veel verzoeken' (429) even wachten en opnieuw."""
+    for poging in range(4):
+        try:
+            return fn(), None
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or poging == 3:
+                return None, e
+            time.sleep(20 * (poging + 1))
+        except Exception as e:
+            return None, e
+    return None, "onbekend"
+
+
 def main():
     token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
     if not token:
@@ -83,7 +113,7 @@ def main():
             oud = json.loads(UIT.read_text(encoding="utf-8")).get("vluchten", {})
         except Exception:
             oud = {}
-    alles, fouten, aantal = {}, 0, 0
+    alles, fouten, aantal, aangevuld = {}, 0, 0, 0
     for naar in bestemmingen:
         for van in vertrek:
             data, fout = None, None
@@ -103,14 +133,22 @@ def main():
                 fouten += 1
                 data = oud.get(naar, {}).get(van, {})
                 print(f"{van}->{naar}: {fout}", file=sys.stderr)
+            time.sleep(1.1)
+            if van in AANVUL:  # lege maanden apart opvragen
+                for maand in komende_maanden():
+                    if (data or {}).get(maand):
+                        continue
+                    extra, _ = met_herkansing(lambda: kies(haal(token, van, naar, maand)))
+                    if extra and extra.get(maand):
+                        data = dict(data or {}); data[maand] = extra[maand]; aangevuld += 1
+                    time.sleep(1.1)
             if data:
                 alles.setdefault(naar, {})[van] = data
                 aantal += sum(len(x) for x in data.values())
-            time.sleep(1.1)
     UIT.parent.mkdir(exist_ok=True)
     UIT.write_text(json.dumps({"bijgewerkt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                                "vluchten": alles}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Klaar: {aantal} vluchten, {fouten} mislukte routes, {UIT.stat().st_size // 1024} kB.")
+    print(f"Klaar: {aantal} vluchten, {aangevuld} maanden aangevuld, {fouten} mislukte routes, {UIT.stat().st_size // 1024} kB.")
     return 0
 
 
