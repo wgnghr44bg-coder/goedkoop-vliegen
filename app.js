@@ -20,9 +20,9 @@ const V = (r, o) => ({ prijs: r[0], heen: r[1], terug: r[2], ovH: r[3], ovT: r[4
   nachten: Math.round((new Date(r[2]) - new Date(r[1])) / 864e5) });
 
 function opslaan() {
-  try { localStorage.setItem("gw3", JSON.stringify({ b: gekozenBest, p: $("#pers").value, d: $("#dagen").value, v: $("#verblijf").value, m: $("#modus").value, a: $("#vanaf").value })); } catch (e) {}
+  try { localStorage.setItem("gw4", JSON.stringify({ b: gekozenBest, p: $("#pers").value, d: $("#dagen").value, v: $("#verblijf").value, m: $("#modus").value, a: $("#vanaf").value })); } catch (e) {}
 }
-function laden() { try { return JSON.parse(localStorage.getItem("gw3") || "{}"); } catch (e) { return {}; } }
+function laden() { try { return JSON.parse(localStorage.getItem("gw4") || "{}"); } catch (e) { return {}; } }
 
 function maandenVooruit() {
   const nu = new Date(), uit = [];
