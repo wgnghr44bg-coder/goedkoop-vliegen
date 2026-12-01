@@ -40,7 +40,7 @@ body { padding-bottom: 76px; }
 .veld:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
 .veld .icon { color: var(--color-ink-2); }
 .veld label { display: block; font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); }
-.veld select, .veld input { display: block; width: 100%; border: 0; background: transparent; color: var(--color-ink); font-weight: 700; font-size: var(--text-md); padding: 0; outline: none; min-width: 0; appearance: none; -webkit-appearance: none; }
+.veld select, .veld input { display: block; width: 100%; padding-right: var(--space-lg) !important; text-overflow: ellipsis; border: 0; background: transparent; color: var(--color-ink); font-weight: 700; font-size: var(--text-md); padding: 0; outline: none; min-width: 0; appearance: none; -webkit-appearance: none; }
 .veld > div { min-width: 0; flex: 1; }
 .veld:has(select)::after { content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--color-ink-2); border-bottom: 2px solid var(--color-ink-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .chips { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
@@ -90,7 +90,21 @@ h2 { font-size: var(--text-section); font-weight: 800; letter-spacing: -0.02em; 
 .totaal b { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.05; }
 .geenprijs { color: var(--color-muted); font-weight: 600; }
 .meer { margin-top: var(--space-md); display: flex; justify-content: center; }
-@media (max-width: 26rem) { .deal { grid-template-columns: minmax(0, 1fr); } .deal .beeld { min-height: 150px; } }
+@media (max-width: 30rem) {
+  .deal { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .deal .beeld { min-height: 0; }
+  .deal .info { padding: var(--space-sm); }
+  .deal h3 { font-size: 1.15rem; }
+  .deal .temp { font-size: var(--text-md); }
+  .deal .temp .icon { width: 20px; height: 20px; }
+  .regel { font-size: var(--text-xs); }
+  .vlucht { font-size: 1.2rem; }
+  .totaal { padding: var(--space-2xs) var(--space-xs); }
+  .totaal b { font-size: 1.1rem; }
+  .kroon { left: var(--space-xs); top: var(--space-xs); font-size: var(--text-xs); }
+  .chip { padding: var(--space-xs) var(--space-sm); }
+}
+@media (max-width: 59.99rem) { .velden .veld:last-child { grid-column: 1 / -1; } }
 
 /* gekozen reis */
 .reiskop { display: flex; align-items: center; gap: var(--space-sm); }
