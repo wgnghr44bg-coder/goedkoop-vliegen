@@ -245,7 +245,7 @@ function start() {
   if (s.p) $("#pers").value = s.p; if (s.d) $("#dagen").value = s.d; if (s.v) $("#verblijf").value = s.v;
   document.querySelectorAll("select, input").forEach((el) => el.addEventListener("input", () => { if (el.id === "best") gekozenMaand = null; teken(); }));
   teken();
-  fetch("data/prijzen.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => { if (d) { PRIJZEN = d; gekozenMaand = null; teken(); } }).catch(() => {});
+  fetch("data/prijzen.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => { if (d) { PRIJZEN = d; gekozenMaand = null; teken(); } }).catch(() => {});
 }
 start();
 </script>
