@@ -154,7 +154,7 @@ function tekenReis() {
       <span class="k">${r ? `${r.van.code}, ${uurmin(r.minH) || "?"}, ${overst(r.ovH)}` : "&nbsp;"}</span>
       ${r && !r.past ? `<span class="k">${r.nachten} nachten</span>` : ""}</button>`;
   }).join("");
-  document.querySelectorAll(".maand").forEach((el) => el.onclick = () => { gekozenMaand = el.dataset.m; teken(); });
+  document.querySelectorAll(".maand").forEach((el) => el.onclick = () => { gekozenMaand = el.dataset.m; opslaan(); tekenReis(); });
 
   const r = pm[gekozenMaand], i = +gekozenMaand.slice(5) - 1;
   const heen = r ? r.heen : gekozenMaand + "-15", terug = r ? r.terug : plusDagen(heen, dagen);

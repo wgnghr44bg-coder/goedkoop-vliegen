@@ -11,7 +11,9 @@ body { padding-bottom: 76px; }
 .vlag { width: 24px; height: 17px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px var(--color-rule); display: inline-block; vertical-align: -3px; }
 
 /* bovenbalk */
-.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: var(--rule-hair) solid var(--color-rule); }
+/* effen achtergrond en een eigen laag: Safari op iPhone tekende geklikte blokken anders over de balk heen */
+.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); transform: translateZ(0); }
+main { position: relative; z-index: var(--z-base); }
 .top .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .logo { display: inline-flex; align-items: center; gap: var(--space-xs); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; }
 .logo .icon { width: 30px; height: 30px; color: var(--color-accent); }
@@ -49,7 +51,7 @@ body { padding-bottom: 76px; }
 .chip .vink { width: 18px; height: 18px; border-radius: 50%; display: none; color: var(--color-accent-ink); background: var(--color-accent); }
 .chip:has(input:checked) { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .chip:has(input:checked) .vink { display: inline-block; }
-.chip:hover { border-color: var(--color-accent); }
+@media (hover: hover) { .chip:hover { border-color: var(--color-accent); } }
 .chip:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .knop { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); border: 0; border-radius: var(--radius-control); padding: var(--space-md) var(--space-lg); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .knop:hover { background: var(--color-accent-strong); }
@@ -66,8 +68,8 @@ h2 { font-size: var(--text-section); font-weight: 800; letter-spacing: -0.02em; 
 /* deals */
 .deals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); margin-top: var(--space-lg); }
 @media (min-width: 60rem) { .deals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.deal { position: relative; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer; padding: 0; transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
-.deal:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.deal { -webkit-tap-highlight-color: transparent; position: relative; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer; padding: 0; transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+@media (hover: hover) { .deal:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); } }
 .deal.gekozen { box-shadow: 0 0 0 3px var(--color-accent), var(--shadow-card); }
 .deal .beeld { position: relative; min-height: 168px; background: var(--color-paper-3); }
 .deal .beeld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -114,8 +116,8 @@ h2 { font-size: var(--text-section); font-weight: 800; letter-spacing: -0.02em; 
 .maanden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-md); }
 @media (min-width: 40rem) { .maanden { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 60rem) { .maanden { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.maand { text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: var(--rule-hair) solid var(--color-rule); border-radius: 14px; padding: var(--space-sm); cursor: pointer; display: grid; gap: var(--space-3xs); transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
-.maand:hover { border-color: var(--color-accent); }
+.maand { text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: var(--rule-hair) solid var(--color-rule); border-radius: 14px; padding: var(--space-sm); cursor: pointer; display: grid; gap: var(--space-3xs); -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .maand:hover { border-color: var(--color-accent); } }
 .maand.gekozen { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
 .maand.top { background: color-mix(in oklab, var(--color-deal) 35%, var(--color-card)); border-color: var(--color-deal); }
 .maand .m { font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2xs); }
