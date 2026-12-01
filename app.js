@@ -45,6 +45,17 @@ function verblijfPerNacht(b, v, pers) {
   return b.hotel[v] * Math.ceil(pers / 2);
 }
 
+// Hoe goed is een vlucht? "prijs": alleen de prijs. "tijd": alleen de reistijd heen + terug.
+// "beide": de prijs plus €25 voor elk uur onderweg (heen + terug), zodat een lange omweg met veel overstappen
+// alleen wint als hij echt veel goedkoper is.
+const EURO_PER_UUR = 25;
+function waardeer(x, modus) {
+  const min = x.minH && x.minT ? x.minH + x.minT : null;
+  if (modus === "tijd") return (min ?? 1e6) * 1e4 + x.prijs;
+  if (modus === "beide") return x.prijs + (min !== null ? (min / 60) * EURO_PER_UUR : 1e6);
+  return x.prijs;
+}
+
 // Beste vlucht: eerst die passen bij het aantal dagen (±3), anders de dichtstbijzijnde reisduur.
 function beste(lijst, dagen, modus) {
   if (!lijst.length) return null;
@@ -55,7 +66,7 @@ function beste(lijst, dagen, modus) {
     pas = lijst.filter((x) => Math.abs(x.nachten - dagen) === afst);
   }
   const tijd = (x) => (x.minH && x.minT ? x.minH + x.minT : 1e9);
-  pas.sort(modus === "tijd" ? (a, c) => tijd(a) - tijd(c) || a.prijs - c.prijs : (a, c) => a.prijs - c.prijs || tijd(a) - tijd(c));
+  pas.sort((a, c) => waardeer(a, modus) - waardeer(c, modus) || a.prijs - c.prijs);
   return { ...pas[0], past };
 }
 
@@ -85,8 +96,8 @@ function weerIcoon(b, i) { const s = (b.soort || "z")[i]; return icoon("w-" + s,
 
 // ---------- deals ----------
 function dealVoor(b, s) {
-  const pm = perMaand(b, s.vertrek, s.dagen, "prijs");
-  const r = Object.entries(pm).filter(([, x]) => x).sort((a, c) => a[1].prijs - c[1].prijs)[0];
+  const pm = perMaand(b, s.vertrek, s.dagen, s.modus);
+  const r = Object.entries(pm).filter(([, x]) => x).sort((a, c) => waardeer(a[1], s.modus) - waardeer(c[1], s.modus))[0];
   if (!r) return { b, r: null };
   const [m, x] = r, nachten = x.nachten;
   return { b, r: x, maand: m, totaal: x.prijs * s.pers + verblijfPerNacht(b, s.v, s.pers) * nachten };
@@ -100,7 +111,7 @@ function tekenDeals() {
   lijst.sort((a, c) => (a.totaal ?? 1e9) - (c.totaal ?? 1e9) || a.b.naam.localeCompare(c.b.naam, "nl"));
   const zicht = q || alleTonen ? lijst : lijst.slice(0, 6);
   $("#titelDeals").textContent = q ? `Gevonden voor „${$("#zoek").value.trim()}”` : "Beste deals voor jou";
-  $("#dealsSub").textContent = `${s.pers} ${s.pers === 1 ? "persoon" : "personen"}, ${s.dagen} dagen, ${VERBLIJF[s.v]}, de goedkoopste maand.`;
+  $("#dealsSub").textContent = `${s.pers} ${s.pers === 1 ? "persoon" : "personen"}, ${s.dagen} dagen, ${VERBLIJF[s.v]}, ${({ beide: "goedkoop én snel", prijs: "de laagste prijs", tijd: "de kortste reistijd" })[s.modus]}.`;
   const eerste = lijst.find((x) => x.r);
   $("#lijst").innerHTML = zicht.length ? zicht.map((d) => {
     const { b, r } = d, i = r ? +r.heen.slice(5, 7) - 1 : 0, foto = FOTOS[b.code];
@@ -131,7 +142,7 @@ function tekenReis() {
   const { b, pers, dagen, v, vertrek, modus } = instellingen();
   const pm = perMaand(b, vertrek, dagen, modus), maanden = maandenVooruit();
   const gevonden = maanden.filter((m) => pm[m]);
-  const score = (x) => (modus === "tijd" ? (x.minH && x.minT ? x.minH + x.minT : 1e9) * 1e5 + x.prijs : x.prijs);
+  const score = (x) => waardeer(x, modus);
   const topMaand = [...gevonden].sort((a, c) => score(pm[a]) - score(pm[c]))[0];
 
   $("#gVlag").src = vlagUrl(b.iso, 80);
