@@ -1,0 +1,149 @@
+/* Hallmark · shape: zoekkaart over een luchtfoto, dan een dealslijst, dan de gekozen reis · genre: playful · theme: custom (de eigenaar gaf een eigen ontwerp) · redesign: full · job: book · idea: "je ziet meteen waar je voor het minste geld met fijn weer naartoe kunt" · vibe: "licht, zonnig, reis-app, duidelijk, vriendelijk"
+ * paper: oklch(98.4% 0.005 250) · accent: oklch(54% 0.21 259) blauw van het voorbeeld, geel oklch(88% 0.17 95) alleen voor het totaal · display: Figtree 800 · body: Figtree · hero: vleugel bij zonsondergang met de zoekkaart eroverheen · nav: logo links, twee ankers rechts · footer: bron en fotomakers · imagery: foto per bestemming (Wikimedia Commons) en de vleugel · signature: geel totaalbedrag per bestemming naast de echte vliegprijs
+ * axes: light/grotesk-sans/cool · posture: one signal · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, blauw ligt dicht bij Cobalt; het is de kleur van het voorbeeld van de eigenaar en het geel en de foto's houden het eigen */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { padding-bottom: 76px; }
+@media (min-width: 60rem) { body { padding-bottom: 0; } }
+.icon { width: 20px; height: 20px; flex: none; }
+.vlag { width: 24px; height: 17px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px var(--color-rule); display: inline-block; vertical-align: -3px; }
+
+/* bovenbalk */
+.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.top .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { display: inline-flex; align-items: center; gap: var(--space-xs); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; color: var(--color-ink); text-decoration: none; }
+.logo .icon { width: 30px; height: 30px; color: var(--color-accent); }
+.top nav { display: none; gap: var(--space-lg); }
+.top nav a { text-decoration: none; font-weight: 600; color: var(--color-ink-2); }
+.top nav a:hover { color: var(--color-accent); }
+@media (min-width: 60rem) { .top nav { display: flex; } }
+
+/* hero */
+.hero { position: relative; isolation: isolate; min-height: 300px; padding: var(--space-xl) 0 120px; }
+.hero .foto { position: absolute; inset: 0; z-index: -1; }
+.hero .foto img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 60%; }
+.hero .foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, var(--color-veil) 0%, var(--color-veil) 38%, var(--color-veil-0) 75%); }
+.hero h1 { font-size: var(--text-display-s); font-weight: 800; letter-spacing: var(--tracking-display); line-height: 1.02; max-width: 13ch; color: var(--color-ink); }
+.hero p { margin-top: var(--space-sm); font-size: var(--text-lead); font-weight: 500; color: var(--color-ink-2); max-width: 30ch; }
+
+/* zoekkaart */
+.zoekkaart { position: relative; z-index: var(--z-raised); margin-top: calc(-1 * var(--space-3xl)); background: var(--color-card); border-radius: 22px; box-shadow: var(--shadow-lift); padding: var(--space-md); display: grid; gap: var(--space-sm); }
+.zoekveld { display: flex; align-items: center; gap: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); padding: 0 var(--space-md); background: var(--color-paper); }
+.zoekveld .icon { color: var(--color-muted); }
+.zoekveld input { flex: 1; min-width: 0; border: 0; background: transparent; padding: var(--space-sm) 0; color: var(--color-ink); font-size: var(--text-md); outline: none; }
+.zoekveld:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.velden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+@media (min-width: 60rem) { .velden { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.veld { position: relative; display: flex; align-items: center; gap: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); padding: var(--space-xs) var(--space-sm); background: var(--color-card); min-width: 0; }
+.veld:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.veld .icon { color: var(--color-ink-2); }
+.veld label { display: block; font-size: var(--text-xs); font-weight: 600; color: var(--color-muted); }
+.veld select, .veld input { display: block; width: 100%; border: 0; background: transparent; color: var(--color-ink); font-weight: 700; font-size: var(--text-md); padding: 0; outline: none; min-width: 0; appearance: none; -webkit-appearance: none; }
+.veld > div { min-width: 0; flex: 1; }
+.veld:has(select)::after { content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--color-ink-2); border-bottom: 2px solid var(--color-ink-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.chips { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-weight: 600; cursor: pointer; background: var(--color-card); color: var(--color-ink); user-select: none; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip .vink { width: 18px; height: 18px; border-radius: 50%; display: none; color: var(--color-accent-ink); background: var(--color-accent); }
+.chip:has(input:checked) { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.chip:has(input:checked) .vink { display: inline-block; }
+.chip:hover { border-color: var(--color-accent); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.knop { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); border: 0; border-radius: var(--radius-control); padding: var(--space-md) var(--space-lg); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; font-size: 1.05rem; cursor: pointer; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.knop:hover { background: var(--color-accent-strong); }
+.knop:active { transform: translateY(1px); }
+.knop:disabled { opacity: .5; cursor: not-allowed; }
+.knop.licht { background: var(--color-card); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule); }
+.knop.licht:hover { border-color: var(--color-accent); color: var(--color-accent-strong); }
+
+/* secties */
+section { margin-top: var(--section-gap-s); }
+h2 { font-size: var(--text-section); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.sub { color: var(--color-muted); margin-top: var(--space-2xs); }
+
+/* deals */
+.deals { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); margin-top: var(--space-lg); }
+@media (min-width: 60rem) { .deals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.deal { position: relative; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer; padding: 0; transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.deal:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.deal.gekozen { box-shadow: 0 0 0 3px var(--color-accent), var(--shadow-card); }
+.deal .beeld { position: relative; min-height: 168px; background: var(--color-paper-3); }
+.deal .beeld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kroon { position: absolute; left: 10px; top: 10px; z-index: 2; display: inline-flex; align-items: center; gap: var(--space-xs); background: var(--color-deal); color: var(--color-deal-ink); font-weight: 700; font-size: var(--text-sm); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); }
+.kroon .icon { width: 16px; height: 16px; }
+.deal .info { padding: var(--space-sm) var(--space-md); display: grid; gap: var(--space-2xs); align-content: start; min-width: 0; }
+.deal .kop { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-xs); }
+.deal h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.deal .land { font-size: var(--text-sm); color: var(--color-muted); display: flex; align-items: center; gap: var(--space-xs); }
+.temp { display: inline-flex; align-items: center; gap: var(--space-2xs); font-weight: 800; font-size: 1.1rem; white-space: nowrap; }
+.temp .icon { width: 26px; height: 26px; }
+.regel { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.regel .icon { width: 16px; height: 16px; color: var(--color-ink-2); }
+.prijzen { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-sm); margin-top: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.prijzen .label { font-size: var(--text-xs); color: var(--color-muted); }
+.vlucht { font-size: 1.45rem; font-weight: 800; color: var(--color-accent); line-height: 1; }
+.vlucht small, .totaal small { font-size: var(--text-xs); font-weight: 700; }
+.totaal { background: var(--color-deal); color: var(--color-deal-ink); border-radius: 12px; padding: var(--space-xs) var(--space-sm); text-align: center; }
+.totaal .label { color: var(--color-deal-ink); }
+.totaal b { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.05; }
+.geenprijs { color: var(--color-muted); font-weight: 600; }
+.meer { margin-top: var(--space-md); display: flex; justify-content: center; }
+@media (max-width: 26rem) { .deal { grid-template-columns: minmax(0, 1fr); } .deal .beeld { min-height: 150px; } }
+
+/* gekozen reis */
+.reiskop { display: flex; align-items: center; gap: var(--space-sm); }
+.reiskop .vlag { width: 36px; height: 26px; border-radius: 5px; }
+.uitleg { color: var(--color-ink-2); margin-top: var(--space-xs); max-width: 70ch; }
+.melding { margin-top: var(--space-sm); background: var(--color-accent-soft); border-radius: var(--radius-control); padding: var(--space-sm) var(--space-sm); font-size: var(--text-sm); }
+.maanden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-md); }
+@media (min-width: 40rem) { .maanden { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .maanden { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.maand { text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: var(--rule-hair) solid var(--color-rule); border-radius: 14px; padding: var(--space-sm); cursor: pointer; display: grid; gap: var(--space-3xs); transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.maand:hover { border-color: var(--color-accent); }
+.maand.gekozen { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.maand.top { background: color-mix(in oklab, var(--color-deal) 35%, var(--color-card)); border-color: var(--color-deal); }
+.maand .m { font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2xs); }
+.druk { display: inline-flex; color: var(--color-busy); }
+.druk .icon { width: 16px; height: 16px; }
+.maand .p { font-size: 1.2rem; font-weight: 800; }
+.maand .k { font-size: var(--text-xs); color: var(--color-muted); }
+.legenda { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin-top: var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); }
+.legenda span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.legenda .icon { width: 18px; height: 18px; }
+.w-z { color: var(--color-sun); } .w-w { color: var(--color-cloud); } .w-r { color: var(--color-rain); } .w-h { color: var(--color-hot); } .w-k { color: var(--color-cold); }
+
+.reis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); margin-top: var(--space-lg); background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-lg); }
+@media (min-width: 60rem) { .reis { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.reis h3 { font-size: var(--text-title); font-weight: 800; }
+.groot { margin-top: var(--space-xs); display: inline-block; background: var(--color-deal); color: var(--color-deal-ink); border-radius: 14px; padding: var(--space-xs) var(--space-md); font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.lijst { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.lijst li { display: flex; gap: var(--space-sm); padding: var(--space-xs) 0; border-bottom: var(--rule-hair) dashed var(--color-rule); align-items: flex-start; }
+.lijst li .icon { margin-top: var(--space-3xs); color: var(--color-ink-2); }
+.knoppen { display: grid; gap: var(--space-xs); align-content: start; }
+.noot { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-sm); }
+
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th, td { text-align: left; padding: var(--space-sm) var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); white-space: nowrap; }
+th { font-size: var(--text-xs); color: var(--color-muted); font-weight: 600; }
+td a { color: var(--color-accent); font-weight: 700; }
+.tabelvak { overflow-x: auto; margin-top: var(--space-md); background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-2xs) var(--space-sm); }
+.leeg { color: var(--color-muted); }
+
+footer { margin-top: var(--section-gap); padding: var(--space-xl) 0; border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-xs); color: var(--color-muted); }
+footer p + p { margin-top: var(--space-xs); }
+footer details { margin-top: var(--space-xs); }
+footer summary { cursor: pointer; font-weight: 600; color: var(--color-ink-2); }
+footer ul { margin: var(--space-xs) 0 0; padding-left: var(--space-md); columns: 2 220px; }
+footer a { color: var(--color-ink-2); }
+
+/* onderbalk (telefoon) */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky-nav); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--color-card); border-top: var(--rule-hair) solid var(--color-rule); padding: var(--space-xs) 0 calc(var(--space-xs) + env(safe-area-inset-bottom)); }
+.tabbar a { display: grid; justify-items: center; gap: var(--space-3xs); text-decoration: none; color: var(--color-ink-2); font-weight: 600; font-size: var(--text-sm); padding: var(--space-xs) 0; border-radius: 10px; }
+.tabbar a .icon { width: 24px; height: 24px; }
+.tabbar a[aria-current="true"] { color: var(--color-accent); }
+.tabbar a:hover { color: var(--color-accent); }
+@media (min-width: 60rem) { .tabbar { display: none; } }
+
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

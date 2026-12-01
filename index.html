@@ -2,381 +2,120 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Goedkoop Weg</title>
-<meta name="description" content="Wanneer en vanaf waar vlieg je het goedkoopst vanuit Nederland, België en Duitsland, met weer, reistijd, verblijf en totale kosten.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+<meta name="description" content="Wanneer en vanaf welk vliegveld in Nederland, België of Duitsland je het goedkoopst vliegt, met weer, reistijd, verblijf en totale kosten.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #f4f6f9; --kaart: #ffffff; --tekst: #14213d; --zacht: #61708a; --lijn: #e3e8ef;
-    --accent: #ff6b35; --accent-2: #0b7a75; --accent-zacht: #fff0e8; --best: #fff6d6; --best-rand: #f2c94c;
-    --hero-1: #0b7a75; --hero-2: #14213d; --schaduw: 0 6px 24px rgba(20, 33, 61, .08);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0e131c; --kaart: #161d2a; --tekst: #e9eef6; --zacht: #93a0b6; --lijn: #253046;
-      --accent: #ff8a5c; --accent-2: #3cc3b6; --accent-zacht: #3a2418; --best: #33301a; --best-rand: #b8942f;
-      --hero-1: #0b4f4c; --hero-2: #0e131c; --schaduw: 0 6px 24px rgba(0, 0, 0, .35);
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--tekst); font: 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  a { color: var(--accent-2); }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 60px; }
-
-  header.hero { background: linear-gradient(135deg, var(--hero-1), var(--hero-2)); color: #fff; padding: 34px 0 70px; }
-  header.hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0; font-weight: 800; letter-spacing: -.02em; }
-  header.hero p { margin: 6px 0 0; opacity: .85; max-width: 640px; }
-  .zoek { position: relative; margin-top: 18px; max-width: 560px; }
-  .zoek input { width: 100%; padding: 15px 18px 15px 48px; border-radius: 14px; border: 0; font: inherit; font-size: 1.05rem; color: #14213d; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
-  .zoek::before { content: "🔍"; position: absolute; left: 17px; top: 50%; transform: translateY(-50%); font-size: 1.05rem; }
-
-  .paneel { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 18px; padding: 18px; margin-bottom: 18px; box-shadow: var(--schaduw); }
-  .opties { margin-top: -46px; position: relative; }
-  .rij { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  @media (min-width: 760px) { .rij { grid-template-columns: repeat(4, 1fr); } }
-  .bestemmingen { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important; }
-  @media (min-width: 760px) { .bestemmingen { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; } }
-  @media (max-width: 420px) { .paneel { padding: 14px; } .best { padding: 11px; } .best.gekozen { padding: 10px; } .best .prijs { font-size: 1.05rem; } .maanden { grid-template-columns: repeat(2, 1fr); } }
-  label.veld { display: block; font-size: .78rem; font-weight: 600; color: var(--zacht); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
-  select, input[type=number] { width: 100%; padding: 11px 12px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart); color: var(--tekst); font: inherit; }
-  .landen { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .landen label { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border: 1px solid var(--lijn); border-radius: 999px; cursor: pointer; font-weight: 600; font-size: .92rem; }
-  .landen input { accent-color: var(--accent-2); }
-  .landen label:has(input:checked) { border-color: var(--accent-2); background: color-mix(in srgb, var(--accent-2) 10%, transparent); }
-  .vlag { width: 22px; height: 16px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.08); vertical-align: -3px; }
-
-  h2 { font-size: 1.2rem; margin: 0 0 12px; font-weight: 800; letter-spacing: -.01em; }
-  .kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .klein { font-size: .82rem; color: var(--zacht); }
-
-  .bestemmingen { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-  .best { text-align: left; font: inherit; color: var(--tekst); background: var(--kaart); border: 1px solid var(--lijn); border-radius: 16px; padding: 14px; cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s; }
-  .best:hover { transform: translateY(-2px); box-shadow: var(--schaduw); border-color: var(--accent-2); }
-  .best.gekozen { border: 2px solid var(--accent); padding: 13px; }
-  .best .naam { font-weight: 700; display: flex; gap: 8px; align-items: center; }
-  .best .naam .vlag { width: 26px; height: 19px; }
-  .best .stad { color: var(--zacht); font-size: .85rem; }
-  .best .prijs { margin-top: 8px; font-weight: 800; font-size: 1.15rem; color: var(--accent); }
-  .best .prijs small { font-weight: 500; color: var(--zacht); font-size: .75rem; }
-  .best .zon { font-size: .8rem; color: var(--zacht); margin-top: 2px; }
-  .meer { margin-top: 12px; }
-  .meer button { font: inherit; font-weight: 600; background: none; border: 1px solid var(--lijn); color: var(--tekst); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-  .geen { color: var(--zacht); padding: 10px 0; }
-
-  .gekozenKop { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
-  .gekozenKop .vlag { width: 40px; height: 29px; border-radius: 5px; }
-  .gekozenKop h2 { margin: 0; font-size: 1.5rem; }
-  .melding { background: var(--accent-zacht); border-radius: 12px; padding: 10px 14px; font-size: .92rem; margin: 10px 0; }
-
-  .maanden { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
-  .maand { border: 1px solid var(--lijn); border-radius: 14px; padding: 11px; cursor: pointer; background: var(--kaart); text-align: left; color: var(--tekst); font: inherit; transition: border-color .12s; }
-  .maand:hover { border-color: var(--accent-2); }
-  .maand.gekozen { outline: 2px solid var(--accent); outline-offset: -1px; }
-  .maand.top { background: var(--best); border-color: var(--best-rand); }
-  .maand .m { font-weight: 700; font-size: .92rem; }
-  .maand .weer { font-weight: 700; margin: 3px 0; }
-  .maand .weer .ic { font-size: 1.4rem; vertical-align: -3px; }
-  .maand .p { font-size: 1.25rem; font-weight: 800; }
-  .maand .k { font-size: .76rem; color: var(--zacht); }
-  .leeg { color: var(--zacht); font-weight: 500; }
-
-  .reis { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  @media (min-width: 760px) { .reis { grid-template-columns: 1.1fr 1fr; } }
-  .totaal { font-size: 2.4rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
-  .regels { margin: 10px 0 0; padding: 0; list-style: none; }
-  .regels li { padding: 7px 0; border-bottom: 1px dashed var(--lijn); display: flex; gap: 10px; }
-  .regels li span:first-child { width: 22px; text-align: center; }
-  .knoppen { display: flex; flex-direction: column; gap: 8px; }
-  .knoppen a { text-decoration: none; padding: 12px 16px; border-radius: 12px; font-weight: 700; text-align: center; background: var(--kaart); color: var(--tekst); border: 1px solid var(--lijn); }
-  .knoppen a.hoofd { background: var(--accent); color: #fff; border: 0; }
-  .knoppen a:hover { border-color: var(--accent-2); }
-
-  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--lijn); white-space: nowrap; }
-  th { color: var(--zacht); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; }
-  .tabelvak { overflow-x: auto; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <h1>✈️ Goedkoop Weg</h1>
-    <p>Zie in één oogopslag wanneer, vanaf welk vliegveld en voor hoeveel je weg kunt. Met weer, reistijd, verblijf en totale kosten.</p>
-    <div class="zoek"><input id="zoek" type="search" placeholder="Zoek een land of stad, bijv. Suriname" autocomplete="off" aria-label="Zoek bestemming"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-vliegtuig" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
+    <symbol id="i-zoek" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+    <symbol id="i-mensen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></g></symbol>
+    <symbol id="i-kalender" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></g></symbol>
+    <symbol id="i-vertrek" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="m4.5 14 2.3 2.6c.4.4 1 .6 1.6.4L21 13.2c.9-.3 1.3-1.3.8-2.1-.5-.7-1.4-1-2.2-.7l-4.4 1.4-5.6-5.5-2 .6 3 5.9-3.7 1.2-2.1-1.6-1.6.5z"/></g></symbol>
+    <symbol id="i-klok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="i-kroon" viewBox="0 0 24 24"><path fill="currentColor" d="M3 7.5 7.5 11 12 4.5 16.5 11 21 7.5 19 18H5zM5 19.5h14V21H5z"/></symbol>
+    <symbol id="i-label" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.6"/></g></symbol>
+    <symbol id="i-koffer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M9 7v13M15 7v13"/></g></symbol>
+    <symbol id="i-vink" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m7 12.5 3.2 3L17 9"/></symbol>
+    <symbol id="i-vuur" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5c.4 3-1.6 4.6-3 6.4-1.5 1.9-2.5 3.5-2.5 5.6A5.5 5.5 0 0 0 12 20a5.5 5.5 0 0 0 5.5-5.5c0-2-.8-3.6-2-5 0 1.8-.8 3-2 3.4.6-3.4-.3-7.4-1.5-10.4z"/></symbol>
+    <symbol id="w-z" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+    <symbol id="w-w" viewBox="0 0 24 24"><g stroke-linecap="round"><g fill="none" stroke="var(--color-sun)" stroke-width="1.8"><circle cx="8.5" cy="8.5" r="3" fill="var(--color-sun)"/><path d="M8.5 2.5v1.3M2.5 8.5h1.3M4.3 4.3l.9.9M12.7 4.3l-.9.9"/></g><path fill="currentColor" d="M9 20h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.5-1A4 4 0 0 0 9 20z"/></g></symbol>
+    <symbol id="w-r" viewBox="0 0 24 24"><g stroke-linecap="round"><path fill="currentColor" d="M7 15h11a3.6 3.6 0 0 0 .4-7.2 5.2 5.2 0 0 0-9.9-1A4.2 4.2 0 0 0 7 15z"/><path fill="none" stroke="currentColor" stroke-width="2" d="m8 18-1 2.5M12.5 18l-1 2.5M17 18l-1 2.5"/></g></symbol>
+    <symbol id="w-h" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a3.8 3.8 0 1 1-4 0z"/><circle cx="12" cy="17.6" r="1.6" fill="currentColor"/><path d="M12 9v7M17.5 6h2M17.5 9.5h2"/></g></symbol>
+    <symbol id="w-k" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.3l16.4 9.4M3.8 16.7l16.4-9.4"/><path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="container">
+    <a class="logo" href="#zoeken"><svg class="icon" aria-hidden="true"><use href="#i-vliegtuig"/></svg>Goedkoop Weg</a>
+    <nav aria-label="Hoofdmenu"><a href="#deals">Deals</a><a href="#reis">Mijn reis</a></nav>
   </div>
 </header>
 
-<div class="wrap">
-  <div class="paneel opties">
-    <div class="rij">
-      <div><label class="veld" for="pers">Personen</label><input id="pers" type="number" min="1" max="9" value="2"></div>
-      <div><label class="veld" for="dagen">Aantal dagen</label><input id="dagen" type="number" min="2" max="60" value="14"></div>
-      <div><label class="veld" for="verblijf">Verblijf</label>
-        <select id="verblijf">
-          <option value="0">Budget hotel / pension</option>
-          <option value="1" selected>Middenklasse hotel</option>
-          <option value="2">Luxe hotel / resort</option>
-          <option value="3">Airbnb / appartement</option>
-          <option value="4">Geen verblijf (alleen vlucht)</option>
-        </select></div>
-      <div><label class="veld" for="modus">Kies vlucht op</label>
-        <select id="modus">
-          <option value="prijs">💶 Laagste prijs</option>
-          <option value="tijd">⏱ Kortste reistijd</option>
-        </select></div>
-    </div>
-    <div class="landen">
-      <label><input type="checkbox" value="NL" checked><img class="vlag" src="https://flagcdn.com/w40/nl.png" alt=""> Nederland</label>
-      <label><input type="checkbox" value="BE" checked><img class="vlag" src="https://flagcdn.com/w40/be.png" alt=""> België</label>
-      <label><input type="checkbox" value="DE" checked><img class="vlag" src="https://flagcdn.com/w40/de.png" alt=""> Duitsland</label>
+<main id="zoeken">
+  <div class="hero">
+    <div class="foto"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Embraer_190_-_Wing_and_winglet_at_sunset.jpg/1920px-Embraer_190_-_Wing_and_winglet_at_sunset.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Embraer_190_-_Wing_and_winglet_at_sunset.jpg/960px-Embraer_190_-_Wing_and_winglet_at_sunset.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Embraer_190_-_Wing_and_winglet_at_sunset.jpg/1920px-Embraer_190_-_Wing_and_winglet_at_sunset.jpg 1920w" sizes="100vw" alt="Vleugel van een vliegtuig bij zonsondergang"></div>
+    <div class="container">
+      <h1>Waar wil je goedkoop naartoe?</h1>
+      <p>Vergelijk vlucht, weer en totale kosten in één overzicht.</p>
     </div>
   </div>
 
-  <div class="paneel">
-    <div class="kop"><h2 id="titelLijst">Bestemmingen</h2><span class="klein">Prijs = goedkoopste retour p.p. in de komende 12 maanden</span></div>
-    <div class="bestemmingen" id="lijst"></div>
-    <div class="meer" id="meer"></div>
+  <div class="container">
+    <form class="zoekkaart" id="zoekform" onsubmit="return false">
+      <div class="zoekveld"><svg class="icon" aria-hidden="true"><use href="#i-zoek"/></svg>
+        <input id="zoek" type="search" placeholder="Land of stad zoeken…" autocomplete="off" aria-label="Land of stad zoeken"></div>
+      <div class="velden">
+        <div class="veld"><svg class="icon" aria-hidden="true"><use href="#i-mensen"/></svg><div><label for="pers">Personen</label>
+          <select id="pers"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div></div>
+        <div class="veld"><svg class="icon" aria-hidden="true"><use href="#i-kalender"/></svg><div><label for="dagen">Aantal dagen</label>
+          <select id="dagen"><option>3</option><option>4</option><option>5</option><option selected>7</option><option>10</option><option>14</option><option>21</option><option>28</option></select></div></div>
+        <div class="veld"><svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg><div><label for="verblijf">Verblijf</label>
+          <select id="verblijf"><option value="0">Budget hotel</option><option value="1" selected>Hotel</option><option value="2">Luxe resort</option><option value="3">Airbnb</option><option value="4">Alleen vlucht</option></select></div></div>
+        <div class="veld"><svg class="icon" aria-hidden="true"><use href="#i-vertrek"/></svg><div><label for="vanaf">Vertrek vanaf</label>
+          <select id="vanaf"><option value="">Alle vliegvelden</option></select></div></div>
+        <div class="veld"><svg class="icon" aria-hidden="true"><use href="#i-klok"/></svg><div><label for="modus">Kies vlucht op</label>
+          <select id="modus"><option value="prijs">Laagste prijs</option><option value="tijd">Kortste reistijd</option></select></div></div>
+      </div>
+      <div class="chips" id="landen">
+        <label class="chip"><input type="checkbox" value="NL" checked><img class="vlag" src="https://flagcdn.com/w40/nl.png" alt="">Nederland<svg class="vink" aria-hidden="true"><use href="#i-vink"/></svg></label>
+        <label class="chip"><input type="checkbox" value="BE" checked><img class="vlag" src="https://flagcdn.com/w40/be.png" alt="">België<svg class="vink" aria-hidden="true"><use href="#i-vink"/></svg></label>
+        <label class="chip"><input type="checkbox" value="DE" checked><img class="vlag" src="https://flagcdn.com/w40/de.png" alt="">Duitsland<svg class="vink" aria-hidden="true"><use href="#i-vink"/></svg></label>
+      </div>
+      <button class="knop" id="vind" type="button"><svg class="icon" aria-hidden="true"><use href="#i-zoek"/></svg>Vind goedkope reizen</button>
+    </form>
+
+    <section id="deals" aria-labelledby="titelDeals">
+      <h2 id="titelDeals">Beste deals voor jou</h2>
+      <p class="sub" id="dealsSub"></p>
+      <div class="deals" id="lijst"></div>
+      <div class="meer" id="meer"></div>
+    </section>
+
+    <section id="reis" aria-labelledby="gNaam">
+      <div class="reiskop"><img class="vlag" id="gVlag" src="https://flagcdn.com/w80/sr.png" alt=""><h2 id="gNaam"></h2></div>
+      <p class="uitleg" id="seizoen"></p>
+      <div class="melding" id="melding" hidden></div>
+      <div class="maanden" id="maanden"></div>
+      <div class="legenda">
+        <span><svg class="icon w-z"><use href="#w-z"/></svg>zon</span>
+        <span><svg class="icon w-w"><use href="#w-w"/></svg>wisselend</span>
+        <span><svg class="icon w-r"><use href="#w-r"/></svg>regentijd</span>
+        <span><svg class="icon w-h"><use href="#w-h"/></svg>erg heet</span>
+        <span><svg class="icon w-k"><use href="#w-k"/></svg>fris</span>
+        <span><span class="druk"><svg class="icon" aria-hidden="true"><use href="#i-vuur"/></svg></span>vakantie, druk</span>
+        <span>temperatuur gemiddeld overdag</span>
+      </div>
+      <div class="reis" id="detail"></div>
+      <div class="tabelvak"><table id="tabel"></table></div>
+    </section>
   </div>
+</main>
 
-  <div class="paneel" id="gekozen">
-    <div class="gekozenKop"><img class="vlag" id="gVlag" alt=""><h2 id="gNaam"></h2></div>
-    <p class="klein" id="seizoen"></p>
-    <div id="melding" class="melding" hidden></div>
-    <div class="kop" style="margin-top:8px"><h2 id="titelMaanden" style="font-size:1.05rem;margin:0"></h2></div>
-    <div class="maanden" id="maanden"></div>
-    <p class="klein">☀️ zon · ⛅ wisselend · 🌧️ regentijd · 🥵 erg heet · 🥶 fris · temperatuur = gemiddeld overdag · 🔥 vakantie/druk · ⏱ reistijd heen · geel = beste keus</p>
+<footer>
+  <div class="container">
+    <p id="bron">Vliegprijzen: Aviasales/Travelpayouts, elke dag ververst. Weer en verblijf zijn gemiddelden en schattingen.</p>
+    <details><summary>Foto’s</summary><ul id="credits"><li><a href="https://commons.wikimedia.org/wiki/File:Embraer_190_-_Wing_and_winglet_at_sunset.jpg">PierreSelim</a> (CC BY-SA 3.0), vleugel</li></ul></details>
+    <p>Vlaggen: flagcdn.com</p>
   </div>
+</footer>
 
-  <div class="paneel">
-    <h2 id="titelDetail">Jouw reis</h2>
-    <div id="detail"></div>
-  </div>
+<nav class="tabbar" aria-label="Snel naar">
+  <a href="#zoeken" data-tab="zoeken" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-zoek"/></svg>Zoeken</a>
+  <a href="#deals" data-tab="deals"><svg class="icon" aria-hidden="true"><use href="#i-label"/></svg>Deals</a>
+  <a href="#reis" data-tab="reis"><svg class="icon" aria-hidden="true"><use href="#i-koffer"/></svg>Mijn reis</a>
+</nav>
 
-  <div class="paneel">
-    <h2>Per vertrekvliegveld</h2>
-    <div class="tabelvak"><table id="tabel"></table></div>
-  </div>
-
-  <p class="klein" id="bron"></p>
-</div>
-
-<script src="bestemmingen.js?v=4"></script>
-<script>
-const $ = (s) => document.querySelector(s);
-const euro = (n) => "€" + Math.round(n).toLocaleString("nl-NL");
-const uurmin = (m) => m ? `${Math.floor(m / 60)}u${String(m % 60).padStart(2, "0")}` : "?";
-const overst = (n) => n === 0 ? "direct" : n === 1 ? "1 overstap" : n + " overstappen";
-const vlag = (iso) => `https://flagcdn.com/w80/${iso}.png`;
-const VLAG_LAND = { NL: "nl", BE: "be", DE: "de" };
-const SOORT = { z: ["☀️", "zon"], w: ["⛅", "wisselend"], r: ["🌧️", "regen"], h: ["🥵", "heet"], k: ["🥶", "fris"] };
-const weerVan = (b, i) => { const s = SOORT[(b.soort || "")[i]] || ["", ""]; return { icoon: s[0], woord: s[1], temp: b.temp ? b.temp[i] : "" }; };
-const VERBLIJF = ["budget hotel", "middenklasse hotel", "luxe hotel/resort", "Airbnb/appartement", "geen verblijf"];
-const zonder = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-let DATA = { vluchten: {} };
-let gekozenMaand = null, gekozenBest = "PBM", alleTonen = false;
-
-// vlucht-rij uit data/prijzen.json: [prijs, heen, terug, overstappen heen, overstappen terug, min heen, min terug, airline, link]
-const V = (r, o) => ({ prijs: r[0], heen: r[1], terug: r[2], ovH: r[3], ovT: r[4], minH: r[5], minT: r[6], airline: r[7], link: r[8], van: o,
-  nachten: Math.round((new Date(r[2]) - new Date(r[1])) / 864e5) });
-
-function opslaan() { try { localStorage.setItem("gw", JSON.stringify({ b: gekozenBest, p: $("#pers").value, d: $("#dagen").value, v: $("#verblijf").value, m: $("#modus").value })); } catch (e) {} }
-function laden() { try { return JSON.parse(localStorage.getItem("gw") || "{}"); } catch (e) { return {}; } }
-
-function maandenVooruit() {
-  const nu = new Date(), uit = [];
-  for (let i = 0; i < 12; i++) { const d = new Date(nu.getFullYear(), nu.getMonth() + i, 1); uit.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); }
-  return uit;
-}
-
-function instellingen() {
-  const b = BESTEMMINGEN.find((x) => x.code === gekozenBest) || BESTEMMINGEN[0];
-  const pers = Math.max(1, +$("#pers").value || 1), dagen = Math.max(2, +$("#dagen").value || 7), v = +$("#verblijf").value;
-  const landen = [...document.querySelectorAll(".landen input:checked")].map((x) => x.value);
-  return { b, pers, dagen, v, vertrek: VERTREK.filter((x) => landen.includes(x.land)), modus: $("#modus").value };
-}
-
-function verblijfPerNacht(b, v, pers) {
-  if (v === 4) return 0;
-  if (v === 3) return Math.round(b.hotel[1] * 0.85 * Math.max(1, pers / 2.5)); // appartement voor de hele groep
-  return b.hotel[v] * Math.ceil(pers / 2);
-}
-
-// Beste vlucht uit een lijst: eerst die passen bij het aantal dagen (±3), anders de dichtstbijzijnde reisduur.
-function beste(lijst, dagen, modus) {
-  if (!lijst.length) return null;
-  let pas = lijst.filter((x) => Math.abs(x.nachten - dagen) <= 3);
-  const past = pas.length > 0;
-  if (!past) {
-    const afst = Math.min(...lijst.map((x) => Math.abs(x.nachten - dagen)));
-    pas = lijst.filter((x) => Math.abs(x.nachten - dagen) === afst);
-  }
-  const tijd = (x) => (x.minH && x.minT ? x.minH + x.minT : 1e9);
-  pas.sort(modus === "tijd" ? (a, c) => tijd(a) - tijd(c) || a.prijs - c.prijs : (a, c) => a.prijs - c.prijs || tijd(a) - tijd(c));
-  return { ...pas[0], past };
-}
-
-function vluchtenVoor(b, o, m) { return ((((DATA.vluchten || {})[b.code] || {})[o.code] || {})[m] || []).map((r) => V(r, o)).filter((x) => x.nachten >= 1); }
-
-function perMaand(b, vertrek, dagen, modus) {
-  const uit = {};
-  for (const m of maandenVooruit()) uit[m] = beste(vertrek.flatMap((o) => vluchtenVoor(b, o, m)), dagen, modus);
-  return uit;
-}
-
-// "feb–mrt, sep–nov": aaneengesloten maanden met zon
-function zonMaanden(b) {
-  const z = [...b.soort].map((s) => s === "z");
-  if (z.every(Boolean)) return "het hele jaar";
-  const stukken = []; let start = null;
-  for (let i = 0; i < 13; i++) {
-    const aan = i < 12 && z[i];
-    if (aan && start === null) start = i;
-    if (!aan && start !== null) { stukken.push([start, i - 1]); start = null; }
-  }
-  // over de jaargrens heen: "okt–jul" in plaats van "jan–jul, okt–dec"
-  if (stukken.length > 1 && stukken[0][0] === 0 && stukken[stukken.length - 1][1] === 11) {
-    const laatste = stukken.pop(); stukken[0] = [laatste[0], stukken[0][1]];
-  }
-  const tekst = ([a, c]) => a === c ? MAANDEN[a] : MAANDEN[a] + "–" + MAANDEN[c];
-  return stukken.length ? stukken.slice(0, 2).map(tekst).join(", ") : "–";
-}
-
-function links(o, b, heen, terug, pers, link) {
-  const kort = (s) => s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10);
-  return {
-    avia: link ? "https://www.aviasales.com" + link.replace(/^(\/search\/[A-Z]{3}\d{4}[A-Z]{3}\d{4})\d/, "$1" + pers) : null,
-    sky: `https://www.skyscanner.nl/transport/vluchten/${o.toLowerCase()}/${({ TYO: "tyoa" })[b.code] || b.code.toLowerCase()}/${kort(heen)}/${kort(terug)}/?adultsv2=${pers}`,
-    gf: `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights to ${b.code} from ${o} on ${heen} through ${terug} with ${pers} adults`)}&curr=EUR&hl=nl`,
-    booking: `https://www.booking.com/searchresults.nl.html?ss=${encodeURIComponent(b.stad)}&checkin=${heen}&checkout=${terug}&group_adults=${pers}&no_rooms=${Math.ceil(pers / 2)}`,
-    airbnb: `https://www.airbnb.nl/s/${encodeURIComponent(b.stad)}/homes?checkin=${heen}&checkout=${terug}&adults=${pers}`,
-  };
-}
-
-function plusDagen(s, n) { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-
-function tekenLijst() {
-  const { dagen, vertrek } = instellingen();
-  const q = zonder($("#zoek").value.trim());
-  let lijst = BESTEMMINGEN.map((b) => {
-    const pm = perMaand(b, vertrek, dagen, "prijs");
-    const prijzen = Object.values(pm).filter(Boolean).map((x) => x.prijs);
-    return { b, vanaf: prijzen.length ? Math.min(...prijzen) : null };
-  });
-  if (q) lijst = lijst.filter(({ b }) => zonder(`${b.naam} ${b.stad} ${b.code}`).includes(q));
-  lijst.sort((a, c) => (a.vanaf ?? 1e9) - (c.vanaf ?? 1e9) || a.b.naam.localeCompare(c.b.naam, "nl"));
-  const zicht = q || alleTonen ? lijst : lijst.slice(0, 12);
-  $("#titelLijst").textContent = q ? `Gevonden: ${lijst.length}` : "Bestemmingen (goedkoopste eerst)";
-  $("#lijst").innerHTML = zicht.length ? zicht.map(({ b, vanaf }) => `
-    <button class="best ${b.code === gekozenBest ? "gekozen" : ""}" data-b="${b.code}">
-      <div class="naam"><img class="vlag" src="${vlag(b.iso)}" alt="" loading="lazy">${b.naam}</div>
-      <div class="stad">${b.stad} · ${String(b.uren).replace(".", ",")} u vliegen</div>
-      <div class="prijs">${vanaf ? `vanaf ${euro(vanaf)} <small>p.p.</small>` : '<span class="leeg">nog geen prijs</span>'}</div>
-      <div class="zon">☀️ beste tijd: ${zonMaanden(b)}</div>
-    </button>`).join("") : `<div class="geen">Niets gevonden voor "${$("#zoek").value}". Probeer een land of stad.</div>`;
-  $("#meer").innerHTML = !q && lijst.length > 12 ? `<button>${alleTonen ? "Minder tonen" : `Alle ${lijst.length} bestemmingen tonen`}</button>` : "";
-  const knop = $("#meer button"); if (knop) knop.onclick = () => { alleTonen = !alleTonen; tekenLijst(); };
-  document.querySelectorAll(".best").forEach((el) => el.onclick = () => {
-    gekozenBest = el.dataset.b; gekozenMaand = null; teken();
-    $("#gekozen").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-}
-
-function teken() {
-  const { b, pers, dagen, v, vertrek, modus } = instellingen();
-  opslaan();
-  tekenLijst();
-  const pm = perMaand(b, vertrek, dagen, modus), maanden = maandenVooruit();
-  const gevonden = maanden.filter((m) => pm[m]);
-  const score = (x) => modus === "tijd" ? (x.minH && x.minT ? x.minH + x.minT : 1e9) * 1e5 + x.prijs : x.prijs;
-  const topMaand = [...gevonden].sort((a, c) => score(pm[a]) - score(pm[c]))[0];
-
-  $("#gVlag").src = vlag(b.iso);
-  $("#gNaam").textContent = `${b.naam} · ${b.stad}`;
-  $("#seizoen").textContent = b.uitleg + ` Vliegtijd direct ongeveer ${String(b.uren).replace(".", ",")} uur.`;
-  $("#melding").hidden = gevonden.length > 0;
-  if (!gevonden.length) $("#melding").textContent = DATA.bijgewerkt
-    ? `Voor ${b.naam} zijn nog geen vluchten gevonden vanaf de gekozen landen. Het weer en het verblijf staan er wel; gebruik de zoekknoppen.`
-    : "Vliegprijzen worden geladen…";
-  $("#titelMaanden").textContent = `${modus === "tijd" ? "Snelste" : "Goedkoopste"} vlucht per maand (retour p.p., ±${dagen} dagen)`;
-
-  if (!gekozenMaand || !maanden.includes(gekozenMaand)) gekozenMaand = topMaand
-    || maanden.find((m) => b.soort[+m.slice(5) - 1] === "z" && !b.druk[+m.slice(5) - 1]) || maanden[0];
-
-  $("#maanden").innerHTML = maanden.map((m) => {
-    const i = +m.slice(5) - 1, r = pm[m], w = weerVan(b, i);
-    return `<button class="maand ${m === topMaand ? "top" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}">
-      <div class="m">${MAANDEN[i]} ${m.slice(0, 4)} ${b.druk[i] ? "🔥" : ""}</div>
-      <div class="weer"><span class="ic">${w.icoon}</span> ${w.temp}° <span class="k">${w.woord}</span></div>
-      <div class="p">${r ? euro(r.prijs) : '<span class="leeg">–</span>'}</div>
-      <div class="k">${r ? `${r.van.code} · ⏱ ${uurmin(r.minH)} · ${overst(r.ovH)}` : "geen prijs"}</div>
-      ${r && !r.past ? `<div class="k">let op: ${r.nachten} nachten</div>` : ""}</button>`;
-  }).join("");
-  document.querySelectorAll(".maand").forEach((el) => el.onclick = () => { gekozenMaand = el.dataset.m; teken(); });
-
-  // detail van de gekozen maand
-  const r = pm[gekozenMaand], i = +gekozenMaand.slice(5) - 1, w = weerVan(b, i);
-  const heen = r ? r.heen : gekozenMaand + "-15", terug = r ? r.terug : plusDagen(heen, dagen);
-  const nachten = Math.round((new Date(terug) - new Date(heen)) / 864e5);
-  const vlucht = r ? r.prijs * pers : null, verblijf = verblijfPerNacht(b, v, pers) * nachten;
-  const van = r ? r.van : vertrek[0] || VERTREK[0];
-  const L = links(van.code, b, heen, terug, pers, r && r.link);
-
-  $("#titelDetail").textContent = `Jouw reis naar ${b.naam}: ${MAANDEN[i]} ${gekozenMaand.slice(0, 4)}, ${pers} ${pers === 1 ? "persoon" : "personen"}, ${nachten} nachten`;
-  $("#detail").innerHTML = `<div class="reis"><div>
-      <div class="klein">Totaal ongeveer</div>
-      <div class="totaal">${vlucht !== null ? euro(vlucht + verblijf) : "± " + euro(verblijf) + " + vlucht"}</div>
-      <ul class="regels">
-        ${r ? `<li><span>✈️</span><span>Vlucht ${euro(r.prijs)} × ${pers} = <b>${euro(vlucht)}</b> · vanaf <img class="vlag" src="https://flagcdn.com/w40/${VLAG_LAND[van.land]}.png" alt=""> ${van.stad}${r.airline ? " (" + r.airline + ")" : ""}</span></li>
-          <li><span>🛫</span><span>Heen <b>${heen}</b>: ${uurmin(r.minH)}, ${overst(r.ovH)}</span></li>
-          <li><span>🛬</span><span>Terug <b>${terug}</b>: ${uurmin(r.minT)}, ${overst(r.ovT)}</span></li>`
-          : `<li><span>✈️</span><span>Vliegprijs: zie de zoekknoppen</span></li>`}
-        <li><span>🏨</span><span>${VERBLIJF[v]} (schatting), ${nachten} nachten = <b>${euro(verblijf)}</b></span></li>
-        <li><span>${w.icoon}</span><span>${w.woord}, gemiddeld ${w.temp} °C overdag${b.druk[i] ? " · 🔥 vakantieperiode (druk)" : ""}</span></li>
-        ${r && !r.past ? `<li><span>⚠️</span><span>Voor ${dagen} dagen is in deze maand geen prijs bekend; dit is de dichtstbijzijnde (${nachten} nachten).</span></li>` : ""}
-      </ul></div>
-    <div><div class="knoppen">
-      ${L.avia ? `<a class="hoofd" href="${L.avia}" target="_blank" rel="noopener">Deze vlucht bekijken (Aviasales)</a>` : ""}
-      <a class="${L.avia ? "" : "hoofd"}" href="${L.gf}" target="_blank" rel="noopener">Google Flights</a>
-      <a href="${L.sky}" target="_blank" rel="noopener">Skyscanner</a>
-      <a href="${L.booking}" target="_blank" rel="noopener">🏨 Hotels op Booking</a>
-      <a href="${L.airbnb}" target="_blank" rel="noopener">🏠 Airbnb</a></div>
-      <p class="klein">De prijs komt van Aviasales: de bovenste knop opent precies deze vlucht. Prijzen kunnen een paar uur tot dagen oud zijn; bagage is meestal niet inbegrepen. Verblijf is een schatting.</p></div></div>`;
-
-  // tabel per vertrekvliegveld, gekozen maand
-  const rijen = vertrek.map((o) => {
-    const zelf = beste(vluchtenVoor(b, o, gekozenMaand), dagen, modus);
-    const per = maanden.map((m) => beste(vluchtenVoor(b, o, m), dagen, "prijs")).filter(Boolean).sort((a, c) => a.prijs - c.prijs);
-    return { o, zelf, goedkoopst: per[0] };
-  }).sort((a, c) => (a.zelf ? score(a.zelf) : 1e15) - (c.zelf ? score(c.zelf) : 1e15) || (a.goedkoopst?.prijs ?? 1e9) - (c.goedkoopst?.prijs ?? 1e9));
-  $("#tabel").innerHTML = `<tr><th>Vertrek</th><th>${MAANDEN[i]} p.p.</th><th>Reistijd heen</th><th>Goedkoopste maand</th><th></th></tr>` +
-    rijen.map(({ o, zelf, goedkoopst }) => {
-      const l = zelf ? links(o.code, b, zelf.heen, zelf.terug, pers, zelf.link) : links(o.code, b, heen, terug, pers);
-      return `<tr><td><img class="vlag" src="https://flagcdn.com/w40/${VLAG_LAND[o.land]}.png" alt=""> ${o.stad} (${o.code})</td>
-        <td>${zelf ? "<b>" + euro(zelf.prijs) + "</b>" : '<span class="leeg">–</span>'}</td>
-        <td>${zelf ? uurmin(zelf.minH) + ", " + overst(zelf.ovH) : ""}</td>
-        <td>${goedkoopst ? MAANDEN[+goedkoopst.heen.slice(5, 7) - 1] + " " + euro(goedkoopst.prijs) : '<span class="leeg">–</span>'}</td>
-        <td><a href="${l.avia || l.gf}" target="_blank" rel="noopener">bekijk</a></td></tr>`;
-    }).join("");
-
-  $("#bron").textContent = DATA.bijgewerkt ? `Vliegprijzen bijgewerkt: ${new Date(DATA.bijgewerkt).toLocaleString("nl-NL")} (bron: Aviasales/Travelpayouts, elke dag ververst). Vlaggen: flagcdn.com.` : "";
-}
-
-function start() {
-  const s = laden();
-  if (s.b && BESTEMMINGEN.some((b) => b.code === s.b)) gekozenBest = s.b;
-  if (s.p) $("#pers").value = s.p; if (s.d) $("#dagen").value = s.d; if (s.v) $("#verblijf").value = s.v; if (s.m) $("#modus").value = s.m;
-  document.querySelectorAll(".opties select, .opties input").forEach((el) => el.addEventListener("input", () => teken()));
-  $("#zoek").addEventListener("input", tekenLijst);
-  $("#zoek").addEventListener("keydown", (e) => { if (e.key === "Enter") { const eerste = $(".best"); if (eerste) eerste.click(); } });
-  teken();
-  fetch("data/prijzen.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store" })
-    .then((r) => r.ok ? r.json() : null).then((d) => { if (d && d.vluchten) { DATA = d; gekozenMaand = null; teken(); } }).catch(() => {});
-}
-start();
-</script>
+<script src="bestemmingen.js?v=5"></script>
+<script src="app.js?v=1"></script>
 </body>
 </html>
