@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -83,6 +83,8 @@
 
     <section id="reis" aria-labelledby="gNaam">
       <div class="reiskop"><img class="vlag" id="gVlag" src="https://flagcdn.com/w80/sr.png" alt=""><h2 id="gNaam"></h2></div>
+      <div class="veld wissel"><svg class="icon" aria-hidden="true"><use href="#i-vliegtuig"/></svg><div><label for="kies">Andere bestemming kiezen</label>
+        <select id="kies"></select></div></div>
       <p class="uitleg" id="seizoen"></p>
       <div class="melding" id="melding" hidden></div>
       <div class="maanden" id="maanden"></div>
@@ -116,6 +118,6 @@
 </nav>
 
 <script src="bestemmingen.js?v=5"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

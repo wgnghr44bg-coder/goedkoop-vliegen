@@ -136,6 +136,7 @@ function tekenReis() {
 
   $("#gVlag").src = vlagUrl(b.iso, 80);
   $("#gNaam").textContent = `${b.stad}, ${b.naam}`;
+  $("#kies").value = b.code;
   $("#seizoen").textContent = b.uitleg;
   $("#melding").hidden = gevonden.length > 0;
   if (!gevonden.length) $("#melding").textContent = DATA.bijgewerkt
@@ -212,6 +213,9 @@ function credits() {
 function start() {
   $("#vanaf").insertAdjacentHTML("beforeend", ["NL", "BE", "DE"].map((l) =>
     `<optgroup label="${({ NL: "Nederland", BE: "België", DE: "Duitsland" })[l]}">${VERTREK.filter((o) => o.land === l).map((o) => `<option value="${o.code}">${o.stad}</option>`).join("")}</optgroup>`).join(""));
+  $("#kies").innerHTML = [...BESTEMMINGEN].sort((x, y) => x.naam.localeCompare(y.naam, "nl"))
+    .map((b) => `<option value="${b.code}">${b.naam} (${b.stad})</option>`).join("");
+  $("#kies").addEventListener("change", (e) => { gekozenBest = e.target.value; gekozenMaand = null; teken(); });
   const s = laden();
   if (s.b && BESTEMMINGEN.some((b) => b.code === s.b)) gekozenBest = s.b;
   for (const [k, id] of [["p", "#pers"], ["d", "#dagen"], ["v", "#verblijf"], ["m", "#modus"], ["a", "#vanaf"]]) {

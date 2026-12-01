@@ -111,6 +111,7 @@ h2 { font-size: var(--text-section); font-weight: 800; letter-spacing: -0.02em; 
 /* gekozen reis */
 .reiskop { display: flex; align-items: center; gap: var(--space-sm); }
 .reiskop .vlag { width: 36px; height: 26px; border-radius: 5px; }
+.wissel { margin-top: var(--space-sm); max-width: 420px; }
 .uitleg { color: var(--color-ink-2); margin-top: var(--space-xs); max-width: 70ch; }
 .melding { margin-top: var(--space-sm); background: var(--color-accent-soft); border-radius: var(--radius-control); padding: var(--space-sm) var(--space-sm); font-size: var(--text-sm); }
 .maanden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-md); }
