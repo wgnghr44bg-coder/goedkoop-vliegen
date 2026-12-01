@@ -5,7 +5,7 @@ Nodig: omgevingsvariabele TRAVELPAYOUTS_TOKEN (gratis sleutel van travelpayouts.
   python tools/haal_prijzen.py
 """
 import json, os, re, sys, time, datetime as dt
-import urllib.request, urllib.parse
+import urllib.request, urllib.parse, urllib.error
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -45,16 +45,27 @@ def main():
     prijzen, fouten, gevonden = {}, 0, 0
     for naar in bestemmingen:
         for van in vertrek:
-            try:
-                data = haal(token, van, naar)
-            except Exception as e:  # één route mag mislukken; dan houden we de oude prijzen
+            data = None
+            for poging in range(4):  # bij "te veel verzoeken" (429) even wachten en opnieuw
+                try:
+                    data = haal(token, van, naar)
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code != 429 or poging == 3:
+                        fout = e
+                        break
+                    time.sleep(20 * (poging + 1))
+                except Exception as e:
+                    fout = e
+                    break
+            if data is None:  # één route mag mislukken; dan houden we de oude prijzen
                 fouten += 1
                 data = oud.get("prijzen", {}).get(naar, {}).get(van, {})
-                print(f"{van}->{naar}: {e}", file=sys.stderr)
+                print(f"{van}->{naar}: {fout}", file=sys.stderr)
             if data:
                 prijzen.setdefault(naar, {})[van] = data
                 gevonden += len(data)
-            time.sleep(0.3)
+            time.sleep(1.1)
     UIT.parent.mkdir(exist_ok=True)
     UIT.write_text(json.dumps({"bijgewerkt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                                "prijzen": prijzen}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
