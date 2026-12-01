@@ -36,7 +36,9 @@
 
   .paneel { background: var(--kaart); border: 1px solid var(--lijn); border-radius: 18px; padding: 18px; margin-bottom: 18px; box-shadow: var(--schaduw); }
   .opties { margin-top: -46px; position: relative; }
-  .rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .rij { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 760px) { .rij { grid-template-columns: repeat(4, 1fr); } }
+  .bestemmingen { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; }
   label.veld { display: block; font-size: .78rem; font-weight: 600; color: var(--zacht); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
   select, input[type=number] { width: 100%; padding: 11px 12px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart); color: var(--tekst); font: inherit; }
   .landen { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
@@ -231,9 +233,14 @@ function zonMaanden(b) {
   for (let i = 0; i < 13; i++) {
     const aan = i < 12 && z[i];
     if (aan && start === null) start = i;
-    if (!aan && start !== null) { stukken.push(start === i - 1 ? MAANDEN[start] : MAANDEN[start] + "–" + MAANDEN[i - 1]); start = null; }
+    if (!aan && start !== null) { stukken.push([start, i - 1]); start = null; }
   }
-  return stukken.length ? stukken.slice(0, 2).join(", ") : "–";
+  // over de jaargrens heen: "okt–jul" in plaats van "jan–jul, okt–dec"
+  if (stukken.length > 1 && stukken[0][0] === 0 && stukken[stukken.length - 1][1] === 11) {
+    const laatste = stukken.pop(); stukken[0] = [laatste[0], stukken[0][1]];
+  }
+  const tekst = ([a, c]) => a === c ? MAANDEN[a] : MAANDEN[a] + "–" + MAANDEN[c];
+  return stukken.length ? stukken.slice(0, 2).map(tekst).join(", ") : "–";
 }
 
 function links(o, b, heen, terug, pers, link) {
