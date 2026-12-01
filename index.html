@@ -37,6 +37,8 @@
   .maand .m { font-weight: 700; }
   .maand .p { font-size: 1.25rem; font-weight: 700; }
   .maand .k { font-size: .8rem; color: var(--zacht); }
+  .maand .weer { font-weight: 600; margin: 2px 0; }
+  .maand .weer .ic { font-size: 1.3rem; vertical-align: -2px; }
   .stip { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
   .w3 { background: var(--goed); } .w2 { background: var(--matig); } .w1 { background: var(--slecht); }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -89,7 +91,7 @@
     <h2 id="titelMaanden">Goedkoopste maand</h2>
     <p class="klein" id="seizoen"></p>
     <div class="maanden" id="maanden"></div>
-    <p class="klein"><span class="stip w3"></span>fijn weer <span class="stip w2"></span>redelijk <span class="stip w1"></span>minder (regen/hitte/koud) · 🔥 = vakantie/hoogseizoen · ⏱ = reistijd heen · geel = beste keus</p>
+    <p class="klein">☀️ zon · ⛅ wisselend · 🌧️ regentijd · 🥵 erg heet · 🥶 fris · temperatuur = gemiddeld overdag · 🔥 = vakantie/druk · ⏱ = reistijd heen · geel = beste keus</p>
   </div>
 
   <div class="kaart">
@@ -111,6 +113,8 @@ const $ = (s) => document.querySelector(s);
 const euro = (n) => "€" + Math.round(n).toLocaleString("nl-NL");
 const uurmin = (m) => m ? `${Math.floor(m / 60)}u${String(m % 60).padStart(2, "0")}` : "?";
 const overst = (n) => n === 0 ? "direct" : n === 1 ? "1 overstap" : n + " overstappen";
+const SOORT = { z: ["☀️", "zon"], w: ["⛅", "wisselend"], r: ["🌧️", "regen"], h: ["🥵", "heet"], k: ["🥶", "fris"] };
+const weerVan = (b, i) => { const s = SOORT[b.soort[i]]; return { icoon: s[0], woord: s[1], temp: b.temp[i] }; };
 const VERBLIJF = ["budget hotel", "middenklasse hotel", "luxe hotel/resort", "Airbnb/appartement", "geen verblijf"];
 let DATA = { vluchten: {} };
 let gekozenMaand = null;
@@ -201,8 +205,9 @@ function teken() {
     const i = +m.slice(5) - 1, r = pm[m];
     return `<button class="maand ${m === topMaand ? "best" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}">
       <div class="m">${MAANDEN[i]} ${m.slice(0, 4)} ${b.druk[i] ? "🔥" : ""}</div>
+      <div class="weer"><span class="ic">${weerVan(b, i).icoon}</span> ${weerVan(b, i).temp}° <span class="k">${weerVan(b, i).woord}</span></div>
       <div class="p">${r ? euro(r.prijs) : '<span class="leeg">–</span>'}</div>
-      <div class="k"><span class="stip w${b.weer[i]}"></span>${r ? `${r.van.code} · ⏱ ${uurmin(r.minH)} · ${overst(r.ovH)}` : "geen prijs"}</div>
+      <div class="k">${r ? `${r.van.code} · ⏱ ${uurmin(r.minH)} · ${overst(r.ovH)}` : "geen prijs"}</div>
       ${r && !r.past ? `<div class="k">let op: ${r.nachten} nachten</div>` : ""}</button>`;
   }).join("");
   document.querySelectorAll(".maand").forEach((el) => el.onclick = () => { gekozenMaand = el.dataset.m; teken(); });
@@ -223,7 +228,7 @@ function teken() {
         ✈️ Heen <b>${heen}</b>: ${uurmin(r.minH)} reistijd, ${overst(r.ovH)} · Terug <b>${terug}</b>: ${uurmin(r.minT)}, ${overst(r.ovT)}<br>`
         : "Vliegprijs: zie zoekknoppen<br>"}
       🏨 Verblijf (${VERBLIJF[v]}, schatting) ${nachten} nachten = <b>${euro(verblijf)}</b><br>
-      Weer: ${["", "minder", "redelijk", "fijn"][b.weer[i]]}${b.druk[i] ? " · vakantieperiode (druk)" : ""}
+      Weer: ${weerVan(b, i).icoon} ${weerVan(b, i).woord}, gemiddeld ${weerVan(b, i).temp} °C overdag${b.druk[i] ? " · 🔥 vakantieperiode (druk)" : ""}
       ${r && !r.past ? `<br><b>Let op:</b> voor ${dagen} dagen is in deze maand geen prijs bekend; dit is de dichtstbijzijnde (${nachten} nachten).` : ""}
     </div>
     <div class="knoppen">
