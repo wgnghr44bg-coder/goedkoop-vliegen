@@ -107,14 +107,14 @@
   <p class="klein" id="bron"></p>
 </div>
 
-<script src="bestemmingen.js"></script>
+<script src="bestemmingen.js?v=3"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const euro = (n) => "€" + Math.round(n).toLocaleString("nl-NL");
 const uurmin = (m) => m ? `${Math.floor(m / 60)}u${String(m % 60).padStart(2, "0")}` : "?";
 const overst = (n) => n === 0 ? "direct" : n === 1 ? "1 overstap" : n + " overstappen";
 const SOORT = { z: ["☀️", "zon"], w: ["⛅", "wisselend"], r: ["🌧️", "regen"], h: ["🥵", "heet"], k: ["🥶", "fris"] };
-const weerVan = (b, i) => { const s = SOORT[b.soort[i]]; return { icoon: s[0], woord: s[1], temp: b.temp[i] }; };
+const weerVan = (b, i) => { const s = SOORT[(b.soort || "")[i]] || ["", ""]; return { icoon: s[0], woord: s[1], temp: b.temp ? b.temp[i] : "" }; };
 const VERBLIJF = ["budget hotel", "middenklasse hotel", "luxe hotel/resort", "Airbnb/appartement", "geen verblijf"];
 let DATA = { vluchten: {} };
 let gekozenMaand = null;
