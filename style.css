@@ -119,7 +119,7 @@ h2 { font-size: var(--text-section); font-weight: 800; letter-spacing: -0.02em; 
 .maand { text-align: left; font: inherit; color: var(--color-ink); background: var(--color-card); border: var(--rule-hair) solid var(--color-rule); border-radius: 14px; padding: var(--space-sm); cursor: pointer; display: grid; gap: var(--space-3xs); -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .maand:hover { border-color: var(--color-accent); } }
 .maand.gekozen { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
-.maand.top { background: color-mix(in oklab, var(--color-deal) 35%, var(--color-card)); border-color: var(--color-deal); }
+.maand.beste { background: color-mix(in oklab, var(--color-deal) 35%, var(--color-card)); border-color: var(--color-deal); }
 .maand .m { font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: var(--space-2xs); }
 .druk { display: inline-flex; color: var(--color-busy); }
 .druk .icon { width: 16px; height: 16px; }

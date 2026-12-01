@@ -147,7 +147,7 @@ function tekenReis() {
 
   $("#maanden").innerHTML = maanden.map((m) => {
     const i = +m.slice(5) - 1, r = pm[m];
-    return `<button class="maand ${m === topMaand ? "top" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}" type="button" aria-pressed="${m === gekozenMaand}">
+    return `<button class="maand ${m === topMaand ? "beste" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}" type="button" aria-pressed="${m === gekozenMaand}">
       <span class="m">${MAANDEN[i]} ${m.slice(0, 4)}${b.druk[i] ? `<span class="druk" title="vakantie, druk">${icoon("i-vuur")}</span>` : ""}</span>
       <span class="temp" title="${WEER[b.soort[i]]}">${weerIcoon(b, i)}${b.temp[i]}°</span>
       <span class="p">${r ? euro(r.prijs) : '<span class="leeg">geen prijs</span>'}</span>
