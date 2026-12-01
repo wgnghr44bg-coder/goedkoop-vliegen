@@ -39,6 +39,7 @@
   .rij { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   @media (min-width: 760px) { .rij { grid-template-columns: repeat(4, 1fr); } }
   .bestemmingen { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)) !important; }
+  @media (min-width: 760px) { .bestemmingen { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; } }
   @media (max-width: 420px) { .paneel { padding: 14px; } .best { padding: 11px; } .best.gekozen { padding: 10px; } .best .prijs { font-size: 1.05rem; } .maanden { grid-template-columns: repeat(2, 1fr); } }
   label.veld { display: block; font-size: .78rem; font-weight: 600; color: var(--zacht); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
   select, input[type=number] { width: 100%; padding: 11px 12px; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart); color: var(--tekst); font: inherit; }
