@@ -70,6 +70,11 @@
           <option value="3">Airbnb / appartement</option>
           <option value="4">Geen verblijf (alleen vlucht)</option>
         </select></div>
+      <div><label for="modus">Kies vlucht op</label>
+        <select id="modus">
+          <option value="prijs">Laagste prijs</option>
+          <option value="tijd">Kortste reistijd</option>
+        </select></div>
     </div>
     <div class="landen">
       <label><input type="checkbox" value="NL" checked> Nederland</label>
@@ -84,7 +89,7 @@
     <h2 id="titelMaanden">Goedkoopste maand</h2>
     <p class="klein" id="seizoen"></p>
     <div class="maanden" id="maanden"></div>
-    <p class="klein"><span class="stip w3"></span>fijn weer <span class="stip w2"></span>redelijk <span class="stip w1"></span>minder (regen/hitte/koud) · 🔥 = vakantie/hoogseizoen · geel = goedkoopst</p>
+    <p class="klein"><span class="stip w3"></span>fijn weer <span class="stip w2"></span>redelijk <span class="stip w1"></span>minder (regen/hitte/koud) · 🔥 = vakantie/hoogseizoen · ⏱ = reistijd heen · geel = beste keus</p>
   </div>
 
   <div class="kaart">
@@ -104,10 +109,17 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const euro = (n) => "€" + Math.round(n).toLocaleString("nl-NL");
-let PRIJZEN = { prijzen: {} };
+const uurmin = (m) => m ? `${Math.floor(m / 60)}u${String(m % 60).padStart(2, "0")}` : "?";
+const overst = (n) => n === 0 ? "direct" : n === 1 ? "1 overstap" : n + " overstappen";
+const VERBLIJF = ["budget hotel", "middenklasse hotel", "luxe hotel/resort", "Airbnb/appartement", "geen verblijf"];
+let DATA = { vluchten: {} };
 let gekozenMaand = null;
 
-function opslaan() { try { localStorage.setItem("gw", JSON.stringify({ b: $("#best").value, p: $("#pers").value, d: $("#dagen").value, v: $("#verblijf").value })); } catch (e) {} }
+// vlucht-rij uit data/prijzen.json: [prijs, heen, terug, overstappen heen, overstappen terug, min heen, min terug, airline, link]
+const V = (r, o) => ({ prijs: r[0], heen: r[1], terug: r[2], ovH: r[3], ovT: r[4], minH: r[5], minT: r[6], airline: r[7], link: r[8], van: o,
+  nachten: Math.round((new Date(r[2]) - new Date(r[1])) / 864e5) });
+
+function opslaan() { try { localStorage.setItem("gw", JSON.stringify({ b: $("#best").value, p: $("#pers").value, d: $("#dagen").value, v: $("#verblijf").value, m: $("#modus").value })); } catch (e) {} }
 function laden() { try { return JSON.parse(localStorage.getItem("gw") || "{}"); } catch (e) { return {}; } }
 
 function maandenVooruit() {
@@ -121,131 +133,138 @@ function instellingen() {
   const pers = Math.max(1, +$("#pers").value || 1), dagen = Math.max(2, +$("#dagen").value || 7), v = +$("#verblijf").value;
   const landen = [...document.querySelectorAll(".landen input:checked")].map((x) => x.value);
   const vertrek = VERTREK.filter((x) => landen.includes(x.land));
-  return { b, pers, dagen, v, vertrek };
+  return { b, pers, dagen, v, vertrek, modus: $("#modus").value };
 }
 
 function verblijfPerNacht(b, v, pers) {
   if (v === 4) return 0;
-  const kamers = Math.ceil(pers / 2);
   if (v === 3) return Math.round(b.hotel[1] * 0.85 * Math.max(1, pers / 2.5)); // appartement voor de hele groep
-  return b.hotel[v] * kamers;
+  return b.hotel[v] * Math.ceil(pers / 2);
 }
 
-function goedkoopstPerMaand(b, vertrek) {
-  const data = (PRIJZEN.prijzen || {})[b.code] || {}, uit = {};
-  for (const m of maandenVooruit()) {
-    let best = null;
-    for (const o of vertrek) {
-      const r = (data[o.code] || {})[m];
-      if (r && r.price && (!best || r.price < best.price)) best = { ...r, van: o };
-    }
-    uit[m] = best;
+// Beste vlucht uit een lijst: eerst die passen bij het aantal dagen (±3), anders de dichtstbijzijnde reisduur.
+function beste(lijst, dagen, modus) {
+  if (!lijst.length) return null;
+  let pas = lijst.filter((x) => Math.abs(x.nachten - dagen) <= 3);
+  const past = pas.length > 0;
+  if (!past) {
+    const afst = Math.min(...lijst.map((x) => Math.abs(x.nachten - dagen)));
+    pas = lijst.filter((x) => Math.abs(x.nachten - dagen) === afst);
   }
+  const tijd = (x) => (x.minH && x.minT ? x.minH + x.minT : 1e9);
+  pas.sort(modus === "tijd" ? (a, c) => tijd(a) - tijd(c) || a.prijs - c.prijs : (a, c) => a.prijs - c.prijs || tijd(a) - tijd(c));
+  return { ...pas[0], past };
+}
+
+function vluchtenVoor(b, o, m) { return ((((DATA.vluchten || {})[b.code] || {})[o.code] || {})[m] || []).map((r) => V(r, o)).filter((x) => x.nachten >= 1); }
+
+function perMaand(b, vertrek, dagen, modus) {
+  const uit = {};
+  for (const m of maandenVooruit()) uit[m] = beste(vertrek.flatMap((o) => vluchtenVoor(b, o, m)), dagen, modus);
   return uit;
 }
 
-function links(o, b, heen, terug, pers) {
+function links(o, b, heen, terug, pers, link) {
   const kort = (s) => s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10);
-  const sky = `https://www.skyscanner.nl/transport/vluchten/${o.toLowerCase()}/${b.code.toLowerCase()}/${kort(heen)}/${kort(terug)}/?adultsv2=${pers}`;
-  const gf = `https://www.google.com/travel/flights?hl=nl&q=${encodeURIComponent(`Flights from ${o} to ${b.code} on ${heen} through ${terug} for ${pers} adults`)}`;
-  const booking = `https://www.booking.com/searchresults.nl.html?ss=${encodeURIComponent(b.stad)}&checkin=${heen}&checkout=${terug}&group_adults=${pers}&no_rooms=${Math.ceil(pers / 2)}`;
-  const airbnb = `https://www.airbnb.nl/s/${encodeURIComponent(b.stad)}/homes?checkin=${heen}&checkout=${terug}&adults=${pers}`;
-  return { sky, gf, booking, airbnb };
+  const avia = link ? "https://www.aviasales.com" + link.replace(/^(\/search\/[A-Z]{3}\d{4}[A-Z]{3}\d{4})\d/, "$1" + pers) : null;
+  return {
+    avia,
+    sky: `https://www.skyscanner.nl/transport/vluchten/${o.toLowerCase()}/${b.code.toLowerCase()}/${kort(heen)}/${kort(terug)}/?adultsv2=${pers}`,
+    gf: `https://www.google.com/travel/flights?hl=nl&q=${encodeURIComponent(`Flights from ${o} to ${b.code} on ${heen} through ${terug} for ${pers} adults`)}`,
+    booking: `https://www.booking.com/searchresults.nl.html?ss=${encodeURIComponent(b.stad)}&checkin=${heen}&checkout=${terug}&group_adults=${pers}&no_rooms=${Math.ceil(pers / 2)}`,
+    airbnb: `https://www.airbnb.nl/s/${encodeURIComponent(b.stad)}/homes?checkin=${heen}&checkout=${terug}&adults=${pers}`,
+  };
 }
 
 function plusDagen(s, n) { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 
 function teken() {
-  const { b, pers, dagen, v, vertrek } = instellingen();
+  const { b, pers, dagen, v, vertrek, modus } = instellingen();
   opslaan();
-  const perMaand = goedkoopstPerMaand(b, vertrek);
-  const maanden = maandenVooruit();
-  const prijzenLijst = Object.values(perMaand).filter(Boolean).map((x) => x.price);
-  const laagste = prijzenLijst.length ? Math.min(...prijzenLijst) : null;
-  const heeftData = prijzenLijst.length > 0;
+  const pm = perMaand(b, vertrek, dagen, modus), maanden = maandenVooruit();
+  const gevonden = maanden.filter((m) => pm[m]);
+  const score = (x) => modus === "tijd" ? (x.minH && x.minT ? x.minH + x.minT : 1e9) * 1e5 + x.prijs : x.prijs;
+  const topMaand = gevonden.sort((a, c) => score(pm[a]) - score(pm[c]))[0];
 
-  $("#melding").hidden = heeftData;
-  if (!heeftData) $("#melding").textContent = PRIJZEN.bijgewerkt
-    ? `Voor ${b.naam} zijn nog geen vliegprijzen gevonden vanaf de gekozen landen. Seizoenen en verblijf staan er wel; gebruik de zoekknoppen voor actuele prijzen.`
-    : "Er zijn nog geen vliegprijzen geladen. Seizoenen, verblijfskosten en zoekknoppen werken al.";
+  $("#melding").hidden = gevonden.length > 0;
+  if (!gevonden.length) $("#melding").textContent = DATA.bijgewerkt
+    ? `Voor ${b.naam} zijn nog geen vluchten gevonden vanaf de gekozen landen. Seizoenen en verblijf staan er wel; gebruik de zoekknoppen.`
+    : "Vliegprijzen worden geladen… (of nog niet beschikbaar). Seizoenen, verblijf en zoekknoppen werken al.";
 
-  $("#titelMaanden").textContent = `Goedkoopste maand naar ${b.naam} (retour p.p.)`;
+  $("#titelMaanden").textContent = `${modus === "tijd" ? "Snelste" : "Goedkoopste"} vlucht per maand naar ${b.naam} (retour p.p., ±${dagen} dagen)`;
   $("#seizoen").textContent = b.uitleg + ` Vliegtijd direct ongeveer ${String(b.uren).replace(".", ",")} uur.`;
 
-  if (!gekozenMaand || !maanden.includes(gekozenMaand)) {
-    const beste = maanden.filter((m) => perMaand[m]).sort((a, c) => perMaand[a].price - perMaand[c].price)[0];
-    gekozenMaand = beste || maanden.find((m) => b.weer[+m.slice(5) - 1] === 3 && !b.druk[+m.slice(5) - 1]) || maanden[0];
-  }
+  if (!gekozenMaand || !maanden.includes(gekozenMaand)) gekozenMaand = topMaand
+    || maanden.find((m) => b.weer[+m.slice(5) - 1] === 3 && !b.druk[+m.slice(5) - 1]) || maanden[0];
 
   $("#maanden").innerHTML = maanden.map((m) => {
-    const i = +m.slice(5) - 1, r = perMaand[m];
-    const prijs = r ? euro(r.price) : '<span class="leeg">–</span>';
-    const van = r ? `vanaf ${r.van.code} (${r.van.land})` : "geen prijs";
-    return `<button class="maand ${r && r.price === laagste ? "best" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}">
+    const i = +m.slice(5) - 1, r = pm[m];
+    return `<button class="maand ${m === topMaand ? "best" : ""} ${m === gekozenMaand ? "gekozen" : ""}" data-m="${m}">
       <div class="m">${MAANDEN[i]} ${m.slice(0, 4)} ${b.druk[i] ? "🔥" : ""}</div>
-      <div class="p">${prijs}</div>
-      <div class="k"><span class="stip w${b.weer[i]}"></span>${van}</div></button>`;
+      <div class="p">${r ? euro(r.prijs) : '<span class="leeg">–</span>'}</div>
+      <div class="k"><span class="stip w${b.weer[i]}"></span>${r ? `${r.van.code} · ⏱ ${uurmin(r.minH)} · ${overst(r.ovH)}` : "geen prijs"}</div>
+      ${r && !r.past ? `<div class="k">let op: ${r.nachten} nachten</div>` : ""}</button>`;
   }).join("");
   document.querySelectorAll(".maand").forEach((el) => el.onclick = () => { gekozenMaand = el.dataset.m; teken(); });
 
   // detail van de gekozen maand
-  const r = perMaand[gekozenMaand], i = +gekozenMaand.slice(5) - 1;
-  const heen = r && r.departure_at ? r.departure_at.slice(0, 10) : gekozenMaand + "-15";
-  const terug = r && r.return_at && Math.abs((new Date(r.return_at) - new Date(heen)) / 864e5 - dagen) <= 3 ? r.return_at.slice(0, 10) : plusDagen(heen, dagen);
+  const r = pm[gekozenMaand], i = +gekozenMaand.slice(5) - 1;
+  const heen = r ? r.heen : gekozenMaand + "-15", terug = r ? r.terug : plusDagen(heen, dagen);
   const nachten = Math.round((new Date(terug) - new Date(heen)) / 864e5);
-  const vlucht = r ? r.price * pers : null;
-  const verblijf = verblijfPerNacht(b, v, pers) * nachten;
+  const vlucht = r ? r.prijs * pers : null, verblijf = verblijfPerNacht(b, v, pers) * nachten;
   const van = r ? r.van : vertrek[0] || VERTREK[0];
-  const L = links(van.code, b, heen, terug, pers);
-  const verblijfNaam = ["budget hotel", "middenklasse hotel", "luxe hotel/resort", "Airbnb/appartement", "geen verblijf"][v];
-  const overstap = r ? (r.transfers === 0 ? "direct" : r.transfers === 1 ? "1 overstap" : r.transfers + " overstappen") : "";
-  const reisduur = r ? Math.round(b.uren + (r.transfers || 0) * 3) : b.uren;
+  const L = links(van.code, b, heen, terug, pers, r && r.link);
 
   $("#titelDetail").textContent = `Jouw reis: ${MAANDEN[i]} ${gekozenMaand.slice(0, 4)}, ${pers} ${pers === 1 ? "persoon" : "personen"}, ${nachten} nachten`;
   $("#detail").innerHTML = `
     <div class="totaal">${vlucht !== null ? euro(vlucht + verblijf) : "± " + euro(verblijf) + " + vlucht"}</div>
     <div class="opbouw">
-      ${vlucht !== null ? `Vlucht ${euro(r.price)} × ${pers} = <b>${euro(vlucht)}</b> (${van.stad}, ${overstap}${r.airline ? ", " + r.airline : ""}) · ` : "Vliegprijs: zie zoekknoppen · "}
-      Verblijf (${verblijfNaam}, schatting) ${nachten} nachten = <b>${euro(verblijf)}</b><br>
-      Heen ${heen} · terug ${terug} · reistijd ongeveer ${reisduur} uur enkele reis ·
-      weer: ${["", "minder", "redelijk", "fijn"][b.weer[i]]}${b.druk[i] ? " · vakantieperiode (druk)" : ""}
+      ${r ? `Vlucht ${euro(r.prijs)} × ${pers} = <b>${euro(vlucht)}</b> vanaf ${van.stad}${r.airline ? " (" + r.airline + ")" : ""}<br>
+        ✈️ Heen <b>${heen}</b>: ${uurmin(r.minH)} reistijd, ${overst(r.ovH)} · Terug <b>${terug}</b>: ${uurmin(r.minT)}, ${overst(r.ovT)}<br>`
+        : "Vliegprijs: zie zoekknoppen<br>"}
+      🏨 Verblijf (${VERBLIJF[v]}, schatting) ${nachten} nachten = <b>${euro(verblijf)}</b><br>
+      Weer: ${["", "minder", "redelijk", "fijn"][b.weer[i]]}${b.druk[i] ? " · vakantieperiode (druk)" : ""}
+      ${r && !r.past ? `<br><b>Let op:</b> voor ${dagen} dagen is in deze maand geen prijs bekend; dit is de dichtstbijzijnde (${nachten} nachten).` : ""}
     </div>
     <div class="knoppen">
-      <a href="${L.sky}" target="_blank" rel="noopener">Vluchten op Skyscanner</a>
-      <a href="${L.gf}" target="_blank" rel="noopener">Google Flights</a>
+      ${L.avia ? `<a href="${L.avia}" target="_blank" rel="noopener">Deze vlucht boeken (Aviasales)</a>` : ""}
+      <a class="${L.avia ? "licht" : ""}" href="${L.gf}" target="_blank" rel="noopener">Google Flights</a>
+      <a class="${L.avia ? "licht" : ""}" href="${L.sky}" target="_blank" rel="noopener">Skyscanner</a>
       <a class="licht" href="${L.booking}" target="_blank" rel="noopener">Hotels (Booking)</a>
       <a class="licht" href="${L.airbnb}" target="_blank" rel="noopener">Airbnb</a>
     </div>
-    <p class="klein">Vliegprijzen zijn de laagste prijzen die andere reizigers onlangs vonden (retour, per persoon, zonder extra bagage) en kunnen veranderen. Verblijfskosten zijn een schatting: check de echte prijs via de knoppen.</p>`;
+    <p class="klein">De prijs komt van Aviasales: de knop "Deze vlucht" opent precies deze vlucht met dezelfde data. Prijzen zijn een paar uur tot dagen oud en kunnen inmiddels gestegen zijn; bagage is meestal niet inbegrepen. Google Flights en Skyscanner zoeken opnieuw op dezelfde data. Verblijfskosten zijn een schatting.</p>`;
 
-  // tabel per vertrekluchthaven
-  const data = (PRIJZEN.prijzen || {})[b.code] || {};
+  // tabel per vertrekluchthaven, gekozen maand
   const rijen = vertrek.map((o) => {
-    const per = data[o.code] || {}, lijst = maanden.map((m) => per[m] && { m, ...per[m] }).filter(Boolean);
-    const zelf = per[gekozenMaand], best = lijst.sort((a, c) => a.price - c.price)[0];
-    return { o, zelf, best };
-  }).sort((a, c) => (a.zelf?.price ?? 1e9) - (c.zelf?.price ?? 1e9) || (a.best?.price ?? 1e9) - (c.best?.price ?? 1e9));
-  $("#tabel").innerHTML = `<tr><th>Vertrek</th><th>Land</th><th>${MAANDEN[i]} p.p.</th><th>Overstap</th><th>Goedkoopste maand</th><th></th></tr>` +
-    rijen.map(({ o, zelf, best }) => {
-      const l = links(o.code, b, heen, terug, pers);
+    const zelf = beste(vluchtenVoor(b, o, gekozenMaand), dagen, modus);
+    const per = maanden.map((m) => beste(vluchtenVoor(b, o, m), dagen, "prijs")).filter(Boolean).sort((a, c) => a.prijs - c.prijs);
+    return { o, zelf, goedkoopst: per[0] };
+  }).sort((a, c) => (a.zelf ? score(a.zelf) : 1e15) - (c.zelf ? score(c.zelf) : 1e15) || (a.goedkoopst?.prijs ?? 1e9) - (c.goedkoopst?.prijs ?? 1e9));
+  $("#tabel").innerHTML = `<tr><th>Vertrek</th><th>Land</th><th>${MAANDEN[i]} p.p.</th><th>Reistijd heen</th><th>Goedkoopste maand</th><th></th></tr>` +
+    rijen.map(({ o, zelf, goedkoopst }) => {
+      const l = zelf ? links(o.code, b, zelf.heen, zelf.terug, pers, zelf.link) : links(o.code, b, heen, terug, pers);
       return `<tr><td>${o.stad} (${o.code})</td><td>${LAND[o.land]}</td>
-        <td>${zelf ? "<b>" + euro(zelf.price) + "</b>" : '<span class="leeg">–</span>'}</td>
-        <td>${zelf ? (zelf.transfers === 0 ? "direct" : zelf.transfers) : ""}</td>
-        <td>${best ? MAANDEN[+best.m.slice(5) - 1] + " " + euro(best.price) : '<span class="leeg">–</span>'}</td>
-        <td><a href="${l.sky}" target="_blank" rel="noopener">zoek</a></td></tr>`;
+        <td>${zelf ? "<b>" + euro(zelf.prijs) + "</b>" : '<span class="leeg">–</span>'}</td>
+        <td>${zelf ? uurmin(zelf.minH) + ", " + overst(zelf.ovH) : ""}</td>
+        <td>${goedkoopst ? MAANDEN[+goedkoopst.heen.slice(5, 7) - 1] + " " + euro(goedkoopst.prijs) : '<span class="leeg">–</span>'}</td>
+        <td><a href="${l.avia || l.gf}" target="_blank" rel="noopener">bekijk</a></td></tr>`;
     }).join("");
 
-  $("#bron").textContent = PRIJZEN.bijgewerkt ? `Vliegprijzen bijgewerkt: ${new Date(PRIJZEN.bijgewerkt).toLocaleString("nl-NL")} (bron: Aviasales/Travelpayouts).` : "";
+  $("#bron").textContent = DATA.bijgewerkt ? `Vliegprijzen bijgewerkt: ${new Date(DATA.bijgewerkt).toLocaleString("nl-NL")} (bron: Aviasales/Travelpayouts, elke dag ververst).` : "";
 }
 
 function start() {
-  $("#best").innerHTML = BESTEMMINGEN.map((b) => `<option value="${b.code}">${b.naam} (${b.stad})</option>`).join("");
+  $("#best").innerHTML = [...BESTEMMINGEN].sort((a, c) => a.naam.localeCompare(c.naam, "nl"))
+    .map((b) => `<option value="${b.code}">${b.naam} (${b.stad})</option>`).join("");
+  $("#best").value = "PBM";
   const s = laden();
   if (s.b && BESTEMMINGEN.some((b) => b.code === s.b)) $("#best").value = s.b;
-  if (s.p) $("#pers").value = s.p; if (s.d) $("#dagen").value = s.d; if (s.v) $("#verblijf").value = s.v;
+  if (s.p) $("#pers").value = s.p; if (s.d) $("#dagen").value = s.d; if (s.v) $("#verblijf").value = s.v; if (s.m) $("#modus").value = s.m;
   document.querySelectorAll("select, input").forEach((el) => el.addEventListener("input", () => { if (el.id === "best") gekozenMaand = null; teken(); }));
   teken();
-  fetch("data/prijzen.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => { if (d) { PRIJZEN = d; gekozenMaand = null; teken(); } }).catch(() => {});
+  fetch("data/prijzen.json?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store" })
+    .then((r) => r.ok ? r.json() : null).then((d) => { if (d && d.vluchten) { DATA = d; gekozenMaand = null; teken(); } }).catch(() => {});
 }
 start();
 </script>
