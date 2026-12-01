@@ -249,8 +249,8 @@ function links(o, b, heen, terug, pers, link) {
   const kort = (s) => s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10);
   return {
     avia: link ? "https://www.aviasales.com" + link.replace(/^(\/search\/[A-Z]{3}\d{4}[A-Z]{3}\d{4})\d/, "$1" + pers) : null,
-    sky: `https://www.skyscanner.nl/transport/vluchten/${o.toLowerCase()}/${b.code.toLowerCase()}/${kort(heen)}/${kort(terug)}/?adultsv2=${pers}`,
-    gf: `https://www.google.com/travel/flights?hl=nl&q=${encodeURIComponent(`Flights from ${o} to ${b.code} on ${heen} through ${terug} for ${pers} adults`)}`,
+    sky: `https://www.skyscanner.nl/transport/vluchten/${o.toLowerCase()}/${({ TYO: "tyoa" })[b.code] || b.code.toLowerCase()}/${kort(heen)}/${kort(terug)}/?adultsv2=${pers}`,
+    gf: `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights to ${b.code} from ${o} on ${heen} through ${terug} with ${pers} adults`)}&curr=EUR&hl=nl`,
     booking: `https://www.booking.com/searchresults.nl.html?ss=${encodeURIComponent(b.stad)}&checkin=${heen}&checkout=${terug}&group_adults=${pers}&no_rooms=${Math.ceil(pers / 2)}`,
     airbnb: `https://www.airbnb.nl/s/${encodeURIComponent(b.stad)}/homes?checkin=${heen}&checkout=${terug}&adults=${pers}`,
   };
