@@ -1,5 +1,10 @@
-"""Haalt per bestemming en vertrekluchthaven de goedkoopste retourprijs per maand op (Travelpayouts/Aviasales, gratis).
-Schrijft data/prijzen.json voor de website. Draait elke dag via GitHub Actions.
+"""Haalt per bestemming en vertrekluchthaven de goedkoopste retourvluchten op (Travelpayouts/Aviasales, gratis),
+mét reistijd, overstappen en de directe Aviasales-link. Schrijft data/prijzen.json voor de website.
+Draait elke dag via GitHub Actions.
+
+Per route en maand bewaren we een paar vluchten (goedkoopste + snelste, verschillende reisduren), zodat de site
+een vlucht kan kiezen die past bij het aantal dagen dat je weg wilt.
+Vlucht = [prijs, heen-datum, terug-datum, overstappen heen, overstappen terug, minuten heen, minuten terug, airline, link]
 
 Nodig: omgevingsvariabele TRAVELPAYOUTS_TOKEN (gratis sleutel van travelpayouts.com, als GitHub-secret).
   python tools/haal_prijzen.py
@@ -10,7 +15,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 UIT = REPO / "data" / "prijzen.json"
-API = "https://api.travelpayouts.com/v1/prices/monthly"
+API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
+PER_MAAND = 8
 
 
 def codes(naam):
@@ -21,17 +27,47 @@ def codes(naam):
 
 
 def haal(token, van, naar):
-    q = urllib.parse.urlencode({"currency": "EUR", "origin": van, "destination": naar})
+    q = urllib.parse.urlencode({"origin": van, "destination": naar, "currency": "eur", "one_way": "false",
+                                "unique": "false", "sorting": "price", "limit": 1000, "page": 1})
     req = urllib.request.Request(f"{API}?{q}", headers={"X-Access-Token": token, "Accept-Encoding": "identity"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=40) as r:
         d = json.load(r)
     if not d.get("success"):
         raise RuntimeError(d.get("error") or "geen succes")
-    uit = {}
-    for maand, v in (d.get("data") or {}).items():
-        if not v or not v.get("price"):
+    return d.get("data") or []
+
+
+def kies(vluchten):
+    """Per maand: goedkoopste, snelste en goedkoopste per reisduur-groep, max PER_MAAND."""
+    per = {}
+    for v in vluchten:
+        if not v.get("price") or not v.get("departure_at") or not v.get("return_at"):
             continue
-        uit[maand[:7]] = {k: v.get(k) for k in ("price", "transfers", "airline", "departure_at", "return_at")}
+        heen, terug = v["departure_at"][:10], v["return_at"][:10]
+        rij = [int(v["price"]), heen, terug, v.get("transfers", 0), v.get("return_transfers", 0),
+               v.get("duration_to") or 0, v.get("duration_back") or 0, v.get("airline") or "", v.get("link") or ""]
+        per.setdefault(heen[:7], []).append(rij)
+    uit = {}
+    for maand, lijst in per.items():
+        lijst.sort(key=lambda r: r[0])
+        gekozen, sleutels = [], set()
+
+        def neem(r):
+            k = (r[1], r[2], r[7])
+            if k not in sleutels and len(gekozen) < PER_MAAND:
+                sleutels.add(k); gekozen.append(r)
+
+        neem(lijst[0])                                                       # goedkoopst
+        met_tijd = [r for r in lijst if r[5] and r[6]]
+        if met_tijd:
+            neem(min(met_tijd, key=lambda r: (r[5] + r[6], r[0])))           # snelst
+        groepen = {}
+        for r in lijst:                                                      # goedkoopst per reisduur (per 3 dagen)
+            dagen = (dt.date.fromisoformat(r[2]) - dt.date.fromisoformat(r[1])).days
+            groepen.setdefault(dagen // 3, r)
+        for r in sorted(groepen.values(), key=lambda r: r[0]):
+            neem(r)
+        uit[maand] = gekozen
     return uit
 
 
@@ -41,35 +77,40 @@ def main():
         print("Geen TRAVELPAYOUTS_TOKEN: niets opgehaald.")
         return 0
     vertrek, bestemmingen = codes("VERTREK"), codes("BESTEMMINGEN")
-    oud = json.loads(UIT.read_text(encoding="utf-8")) if UIT.exists() else {"prijzen": {}}
-    prijzen, fouten, gevonden = {}, 0, 0
+    oud = {}
+    if UIT.exists():
+        try:
+            oud = json.loads(UIT.read_text(encoding="utf-8")).get("vluchten", {})
+        except Exception:
+            oud = {}
+    alles, fouten, aantal = {}, 0, 0
     for naar in bestemmingen:
         for van in vertrek:
-            data = None
+            data, fout = None, None
             for poging in range(4):  # bij "te veel verzoeken" (429) even wachten en opnieuw
                 try:
-                    data = haal(token, van, naar)
+                    data = kies(haal(token, van, naar))
                     break
                 except urllib.error.HTTPError as e:
-                    if e.code != 429 or poging == 3:
-                        fout = e
+                    fout = e
+                    if e.code != 429:
                         break
                     time.sleep(20 * (poging + 1))
                 except Exception as e:
                     fout = e
                     break
-            if data is None:  # één route mag mislukken; dan houden we de oude prijzen
+            if data is None:  # één route mag mislukken; dan houden we de oude vluchten
                 fouten += 1
-                data = oud.get("prijzen", {}).get(naar, {}).get(van, {})
+                data = oud.get(naar, {}).get(van, {})
                 print(f"{van}->{naar}: {fout}", file=sys.stderr)
             if data:
-                prijzen.setdefault(naar, {})[van] = data
-                gevonden += len(data)
+                alles.setdefault(naar, {})[van] = data
+                aantal += sum(len(x) for x in data.values())
             time.sleep(1.1)
     UIT.parent.mkdir(exist_ok=True)
     UIT.write_text(json.dumps({"bijgewerkt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                               "prijzen": prijzen}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Klaar: {gevonden} maandprijzen, {fouten} mislukte routes.")
+                               "vluchten": alles}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Klaar: {aantal} vluchten, {fouten} mislukte routes, {UIT.stat().st_size // 1024} kB.")
     return 0
 
 
